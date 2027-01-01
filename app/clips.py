@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import hashlib
 import json
 import logging
 import threading
@@ -12,6 +13,22 @@ from .reels import build_reel_timeline, reel_version
 logger = logging.getLogger("dublyazh.clips")
 
 INVALID_CLIP_MESSAGE = "Клип «{name}» пропущен: {reason}"
+
+
+def _asset_signature(path: Path) -> str:
+    """Сигнатура исходного видео по содержимому (размер + SHA-1).
+
+    Не зависит от mtime/имени файла: заранее нарезанные в образе куски реплик
+    остаются валидными после копирования клипов в другой каталог.
+    """
+    digest = hashlib.sha1()
+    try:
+        with path.open("rb") as stream:
+            for chunk in iter(lambda: stream.read(1024 * 1024), b""):
+                digest.update(chunk)
+        return f"{path.stat().st_size}:{digest.hexdigest()}"
+    except OSError:
+        return ""
 
 
 class ClipCatalog:
@@ -178,11 +195,7 @@ class ClipCatalog:
         else:
             raise ValueError("recording_mode должен быть «cue» или «classic»")
         if recording_mode == "cue":
-            try:
-                video_stat = video_path.stat()
-                asset_signature = f"{video_stat.st_mtime_ns}:{video_stat.st_size}"
-            except OSError:
-                asset_signature = ""
+            asset_signature = _asset_signature(video_path)
             for role in clean_roles:
                 timeline = build_reel_timeline(role["lines"], duration, fps)
                 timeline["version"] = reel_version(clip_id, fps, timeline, asset_signature)
