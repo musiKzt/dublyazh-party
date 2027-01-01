@@ -277,12 +277,22 @@ def build_ffmpeg_command(
         )
     out_width, out_height = _output_canvas(clip)
     duration = float(clip["duration_s"])
-    filters: list[str] = [
-        f"[0:v]scale={out_width}:{out_height}:force_original_aspect_ratio=decrease,"
-        f"pad={out_width}:{out_height}:(ow-iw)/2:(oh-ih)/2:color=black,setsar=1"
-        + (f",subtitles=filename={subtitle_name}" if subtitles and subtitle_name else "")
-        + "[vout]"
-    ]
+    # Если субтитры не сжигаются и клип уже нужного размера, видео можно
+    # скопировать потоком без перекодирования: на медленном CPU (Render Free,
+    # 0.1 ядра) это в разы быстрее, а качество картинки не меняется.
+    copy_video = (
+        not subtitles
+        and int(clip.get("width") or 0) == out_width
+        and int(clip.get("height") or 0) == out_height
+    )
+    filters: list[str] = []
+    if not copy_video:
+        filters.append(
+            f"[0:v]scale={out_width}:{out_height}:force_original_aspect_ratio=decrease,"
+            f"pad={out_width}:{out_height}:(ow-iw)/2:(oh-ih)/2:color=black,setsar=1"
+            + (f",subtitles=filename={subtitle_name}" if subtitles and subtitle_name else "")
+            + "[vout]"
+        )
     role_groups = _track_role_groups(tracks)
     role_names = [pairs[0][1]["role"] for pairs in role_groups]
     for input_index, track in enumerate(tracks, start=1):
@@ -355,18 +365,25 @@ def build_ffmpeg_command(
     ]
     for track in tracks:
         command += ["-i", track["file_path"]]
-    command += ["-filter_complex", ";".join(filters), "-map", "[vout]", "-map", "[aout]"]
+    command += ["-filter_complex", ";".join(filters)]
+    command += ["-map", "0:v:0"] if copy_video else ["-map", "[vout]"]
+    command += ["-map", "[aout]"]
     for index in range(1, len(role_groups) + 1):
         command += ["-map", f"[stem{index}]"]
+    if copy_video:
+        command += ["-c:v", "copy"]
+    else:
+        command += [
+            "-c:v",
+            "libx264",
+            "-preset",
+            "veryfast",
+            "-crf",
+            "23",
+            "-pix_fmt",
+            "yuv420p",
+        ]
     command += [
-        "-c:v",
-        "libx264",
-        "-preset",
-        "veryfast",
-        "-crf",
-        "23",
-        "-pix_fmt",
-        "yuv420p",
         "-c:a",
         "aac",
         "-b:a",
