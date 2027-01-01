@@ -437,7 +437,7 @@
     settings: (changes) => request(roomPath('/settings'), { method: 'PATCH', body: changes }),
     assignAuto: () => request(roomPath('/assign'), { method: 'POST', body: { mode: 'auto' } }),
     assignManual: (assignments) => request(roomPath('/assign'), { method: 'POST', body: { mode: 'manual', assignments } }),
-    start: () => request(roomPath('/start'), { method: 'POST' }),
+    start: () => request(roomPath('/start'), { method: 'POST', timeout: 600000 }),
     mix: () => request(roomPath('/mix'), { method: 'POST' }),
     ready: () => request(roomPath('/ready'), { method: 'POST' }),
     playbackStart: (force) => request(roomPath('/playback/start'), { method: 'POST', body: { force: Boolean(force) } }),
@@ -2521,6 +2521,7 @@
   async function actionStartRecording(element) {
     if (!isHost() || !ui.state.all_assigned) return;
     element.disabled = true;
+    element.innerHTML = '<span aria-hidden="true">⏳</span><span>Готовим сцену…</span>';
     try {
       const payload = await api.start();
       applyResponse(payload);

@@ -197,19 +197,24 @@ def _render_cue(
         output_dir.mkdir(parents=True, exist_ok=True)
         temp_path = output_dir / f".{cue_index}.{os.getpid()}.{threading.get_ident()}.tmp.mp4"
         fps = float(timeline["fps"])
+        # Быстрый точный seek до начала куска: ffmpeg декодирует только последний
+        # GOP и сам кусок, а не всё видео с нулевого кадра. Для длинных runtime-сцен
+        # (сценарные сцены кинотеки) это в разы ускоряет подготовку реплик на Render.
         command = [
             ffmpeg,
             "-y",
             "-hide_banner",
             "-loglevel",
             "error",
+            "-ss",
+            f"{max(0.0, float(segment['video_start_s'])):.6f}",
             "-i",
             clip["video_path"],
             "-an",
             "-map",
             "0:v:0",
             "-vf",
-            _select_filter(timeline, segment),
+            f"fps={fps:g}",
             "-frames:v",
             str(int(segment["frame_count"])),
             "-r",
