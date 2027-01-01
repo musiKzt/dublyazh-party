@@ -29,12 +29,13 @@ export DATA_DIR CLIPS_DIR
 # Встроенные клипы образа докладываются в том, только если их там ещё нет.
 # Пользовательские файлы с теми же именами не перезаписываются.
 if [ -d /app/clips ] && [ "$CLIPS_DIR" != "/app/clips" ]; then
-    cp -rn /app/clips/. "$CLIPS_DIR/" 2>/dev/null || true
+    # -p сохраняет mtime: версия кусков реплик зависит от mtime исходного видео.
+    cp -rpn /app/clips/. "$CLIPS_DIR/" 2>/dev/null || true
 fi
 
 # Готовые куски реплик, нарезанные при сборке образа, докладываются в каталог данных.
 if [ -d /app/reels ]; then
-    cp -rn /app/reels/. "$DATA_DIR/reels/" 2>/dev/null || true
+    cp -rpn /app/reels/. "$DATA_DIR/reels/" 2>/dev/null || true
 fi
 
 if [ "$(id -u)" = "0" ]; then

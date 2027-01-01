@@ -9,6 +9,7 @@
 
 from __future__ import annotations
 
+import os
 import sys
 import time
 from pathlib import Path
@@ -22,7 +23,7 @@ from .reels import ensure_cue_clips
 def main() -> int:
     target = Path(sys.argv[1]) if len(sys.argv) > 1 else Path("/app/reels")
     project_root = Path(__file__).resolve().parent.parent
-    scratch = Path("/tmp/dublyazh-prebuild")
+    scratch = Path(os.environ.get("PREBUILD_SCRATCH", "/tmp/dublyazh-prebuild"))
     settings = Settings(
         base_dir=project_root,
         data_dir=scratch,
