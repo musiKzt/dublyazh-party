@@ -44,7 +44,8 @@
       "license_url": "https://creativecommons.org/licenses/by/4.0/",
       "file": "hero.ia.mp4",
       "file_size": 53008532,
-      "full_duration_s": 236.67
+      "full_duration_s": 236.67,
+      "recording_mode": "classic"
     },
     {
       "id": "modern-wing-it-2023",
@@ -67,7 +68,8 @@
       "license_url": "https://creativecommons.org/licenses/by/4.0/",
       "file": "wing_it.ia.mp4",
       "file_size": 65577790,
-      "full_duration_s": 237.94
+      "full_duration_s": 237.94,
+      "recording_mode": "classic"
     },
     {
       "id": "modern-sprite-fright-2021",
@@ -90,7 +92,8 @@
       "license_url": "https://creativecommons.org/licenses/by/4.0/",
       "file": "Sprite Fright - Open Movie by Blender Studio-804p.mp4",
       "file_size": 110581245,
-      "full_duration_s": 629.89
+      "full_duration_s": 629.89,
+      "recording_mode": "classic"
     },
     {
       "id": "modern-spring-2019",
@@ -113,7 +116,8 @@
       "license_url": "https://creativecommons.org/licenses/by/4.0/",
       "file": "springopenmovie.ia.mp4",
       "file_size": 90190341,
-      "full_duration_s": 464.17
+      "full_duration_s": 464.17,
+      "recording_mode": "classic"
     },
     {
       "id": "modern-cosmos-laundromat-2015",
@@ -136,7 +140,8 @@
       "license_url": "https://creativecommons.org/licenses/by/4.0/",
       "file": "Cosmos Laundromat - First Cycle (1080p).mp4",
       "file_size": 220087570,
-      "full_duration_s": 730.62
+      "full_duration_s": 730.62,
+      "recording_mode": "classic"
     },
     {
       "id": "modern-caminandes-llamigos-2016",
@@ -159,7 +164,8 @@
       "license_url": "https://creativecommons.org/licenses/by/3.0/",
       "file": "Caminandes_ Llamigos-1080p.mp4",
       "file_size": 138945811,
-      "full_duration_s": 150.15
+      "full_duration_s": 150.15,
+      "recording_mode": "classic"
     },
     {
       "id": "series-pioneer-one-e01",
@@ -182,7 +188,8 @@
       "license_url": "https://creativecommons.org/licenses/by-nc-sa/4.0/",
       "file": "Pioneer.One.S01E01.REDUX.720p.x264-VODO/Pioneer.One.S01E01.REDUX.720p.x264-VODO.mp4",
       "file_size": 181001211,
-      "full_duration_s": 1896.4
+      "full_duration_s": 1896.4,
+      "recording_mode": "classic"
     },
     {
       "id": "series-pioneer-one-e02",
@@ -205,7 +212,8 @@
       "license_url": "https://creativecommons.org/licenses/by-nc-sa/4.0/",
       "file": "Pioneer.One.S01E02.720p.x264-VODO/Pioneer.One.S01E02.720p.x264-VODO.mp4",
       "file_size": 224324191,
-      "full_duration_s": 2321.93
+      "full_duration_s": 2321.93,
+      "recording_mode": "classic"
     },
     {
       "id": "series-pioneer-one-e03",
@@ -228,7 +236,8 @@
       "license_url": "https://creativecommons.org/licenses/by-nc-sa/4.0/",
       "file": "Pioneer.One.S01E03.720p.x264-VODO/Pioneer.One.S01E03.720p.x264-VODO.mp4",
       "file_size": 183579722,
-      "full_duration_s": 1906.38
+      "full_duration_s": 1906.38,
+      "recording_mode": "classic"
     },
     {
       "id": "series-pioneer-one-e04",
@@ -251,7 +260,8 @@
       "license_url": "https://creativecommons.org/licenses/by-nc-sa/4.0/",
       "file": "Pioneer.One.S01E04.720p.x264-VODO/Pioneer.One.S01E04.720p.x264-VODO.mp4",
       "file_size": 197432082,
-      "full_duration_s": 2057.2
+      "full_duration_s": 2057.2,
+      "recording_mode": "classic"
     },
     {
       "id": "series-pioneer-one-e05",
@@ -274,7 +284,8 @@
       "license_url": "https://creativecommons.org/licenses/by-nc-sa/4.0/",
       "file": "Pioneer.One.S01E05.720p.x264-VODO/Pioneer.One.S01E05.720p.x264-VODO.mp4",
       "file_size": 232546498,
-      "full_duration_s": 2416.17
+      "full_duration_s": 2416.17,
+      "recording_mode": "classic"
     },
     {
       "id": "series-pioneer-one-e06",
@@ -297,7 +308,8 @@
       "license_url": "https://creativecommons.org/licenses/by-nc-sa/4.0/",
       "file": "Pioneer.One.S01E06.720p.x264-VODO/Pioneer.One.S01E06.720p.x264-VODO.mp4",
       "file_size": 256470706,
-      "full_duration_s": 2674.94
+      "full_duration_s": 2674.94,
+      "recording_mode": "classic"
     },
     {
       "id": "modern-lights-camera-action-2024",
@@ -320,7 +332,2400 @@
       "license_url": "https://creativecommons.org/licenses/by-sa/4.0/",
       "file": "LC_Feature_FullVersion.ia.mp4",
       "file_size": 182133665,
-      "full_duration_s": 1765.14
+      "full_duration_s": 1765.14,
+      "recording_mode": "classic"
+    },
+    {
+      "id": "series-pioneer-one-e01-text",
+      "category": "series",
+      "title": "Pioneer One · Эпизод 1 (с текстом)",
+      "original_title": "Pioneer One S01E01 — scripted",
+      "year": 2010,
+      "country": "США",
+      "director": "Josh Bernhard, Bracey Smith",
+      "language": "en",
+      "description": "Сценарная версия эпизода: 3 роли, английский текст реплик с таймкодами и пауза во время записи. Фантастический веб-сериал. CC BY-NC-SA 4.0.",
+      "start_s": 480.0,
+      "end_s": 600.0,
+      "provider": "Internet Archive",
+      "item_id": "pioneer.one.season1.720p.x264-vodo",
+      "source_url": "https://archive.org/details/pioneer.one.season1.720p.x264-vodo",
+      "video_url": "https://archive.org/download/pioneer.one.season1.720p.x264-vodo/Pioneer.One.S01E01.REDUX.720p.x264-VODO/Pioneer.One.S01E01.REDUX.720p.x264-VODO.mp4",
+      "poster_url": "https://archive.org/services/img/pioneer.one.season1.720p.x264-vodo",
+      "license": "CC BY-NC-SA 4.0",
+      "license_url": "https://creativecommons.org/licenses/by-nc-sa/4.0/",
+      "file": "Pioneer.One.S01E01.REDUX.720p.x264-VODO/Pioneer.One.S01E01.REDUX.720p.x264-VODO.mp4",
+      "file_size": 181001211,
+      "full_duration_s": 1896.4,
+      "recording_mode": "cue",
+      "roles": [
+        {
+          "role": "Голос 1",
+          "lines": [
+            {
+              "start_s": 5.635,
+              "end_s": 6.935,
+              "text": "He's stable now."
+            },
+            {
+              "start_s": 11.205,
+              "end_s": 13.922,
+              "text": "and I'm running every test that I can think of."
+            },
+            {
+              "start_s": 17.777,
+              "end_s": 19.965,
+              "text": "The fact that he survived"
+            },
+            {
+              "start_s": 25.031,
+              "end_s": 29.021,
+              "text": "But he's gonna need, I don't know, could be years of rehabilitation."
+            },
+            {
+              "start_s": 33.177,
+              "end_s": 34.527,
+              "text": "The only cases..."
+            },
+            {
+              "start_s": 40.73,
+              "end_s": 42.63,
+              "text": "or a basement and neglected."
+            },
+            {
+              "start_s": 47.683,
+              "end_s": 49.083,
+              "text": "He's sleeping now."
+            },
+            {
+              "start_s": 54.158,
+              "end_s": 56.058,
+              "text": "Let me know as soon as he does."
+            },
+            {
+              "start_s": 60.981,
+              "end_s": 62.752,
+              "text": "remember what he was saying?"
+            },
+            {
+              "start_s": 67.998,
+              "end_s": 69.552,
+              "text": "Whatever you remember."
+            },
+            {
+              "start_s": 75.573,
+              "end_s": 78.306,
+              "text": "Nikorosh vi stronia."
+            },
+            {
+              "start_s": 82.828,
+              "end_s": 84.986,
+              "text": "Yes. I think so, I think that was it."
+            },
+            {
+              "start_s": 88.927,
+              "end_s": 90.377,
+              "text": "Which side are you?"
+            },
+            {
+              "start_s": 95.764,
+              "end_s": 97.214,
+              "text": "Which side are you?"
+            },
+            {
+              "start_s": 101.097,
+              "end_s": 104.639,
+              "text": "What does that mean? Are you sure you're translating that right?"
+            },
+            {
+              "start_s": 114.374,
+              "end_s": 115.975,
+              "text": "Is that a spacesuit?"
+            }
+          ]
+        },
+        {
+          "role": "Голос 2",
+          "lines": [
+            {
+              "start_s": 7.05,
+              "end_s": 8.938,
+              "text": "He was extremely dehydrated,"
+            },
+            {
+              "start_s": 13.952,
+              "end_s": 15.002,
+              "text": "He'll live?"
+            },
+            {
+              "start_s": 20.154,
+              "end_s": 22.671,
+              "text": "all this time under the conditions that he's been living"
+            },
+            {
+              "start_s": 29.051,
+              "end_s": 31.394,
+              "text": "Have you ever seen anything like this before?"
+            },
+            {
+              "start_s": 34.79,
+              "end_s": 36.724,
+              "text": "that come close that I know of..."
+            },
+            {
+              "start_s": 42.745,
+              "end_s": 45.895,
+              "text": "It's like he's been living in a cave his whole life."
+            },
+            {
+              "start_s": 49.203,
+              "end_s": 50.399,
+              "text": "He's in shock"
+            },
+            {
+              "start_s": 56.088,
+              "end_s": 57.088,
+              "text": "Will do."
+            },
+            {
+              "start_s": 62.884,
+              "end_s": 65.148,
+              "text": "Not really. It was something in Russian, I think"
+            },
+            {
+              "start_s": 70.326,
+              "end_s": 71.676,
+              "text": "Something like..."
+            },
+            {
+              "start_s": 78.588,
+              "end_s": 79.631,
+              "text": "Nikorosh vistronia"
+            },
+            {
+              "start_s": 85.016,
+              "end_s": 86.213,
+              "text": "Identify yourself."
+            },
+            {
+              "start_s": 91.03,
+              "end_s": 92.927,
+              "text": "You said he kept repeating that?"
+            },
+            {
+              "start_s": 97.291,
+              "end_s": 98.701,
+              "text": "Which side of what?"
+            },
+            {
+              "start_s": 104.669,
+              "end_s": 105.819,
+              "text": "47 languages."
+            },
+            {
+              "start_s": 116.371,
+              "end_s": 118.021,
+              "text": "- May I? - It's clear."
+            }
+          ]
+        },
+        {
+          "role": "Голос 3",
+          "lines": [
+            {
+              "start_s": 8.968,
+              "end_s": 10.218,
+              "text": "malnourished..."
+            },
+            {
+              "start_s": 16.299,
+              "end_s": 17.747,
+              "text": "He's got a good shot."
+            },
+            {
+              "start_s": 22.701,
+              "end_s": 25.001,
+              "text": "gives me hope that he's got a chance."
+            },
+            {
+              "start_s": 31.424,
+              "end_s": 33.074,
+              "text": "Frankly, no, I haven't."
+            },
+            {
+              "start_s": 36.754,
+              "end_s": 40.7,
+              "text": "is severe child abuse where a child is held hostage in a room"
+            },
+            {
+              "start_s": 46.231,
+              "end_s": 47.331,
+              "text": "Can he talk?"
+            },
+            {
+              "start_s": 50.727,
+              "end_s": 53.736,
+              "text": "I can't guarantee he'll make any sense when he wakes up."
+            },
+            {
+              "start_s": 58.525,
+              "end_s": 60.951,
+              "text": "You said he was yelling something when you found him. Do you..."
+            },
+            {
+              "start_s": 65.178,
+              "end_s": 67.178,
+              "text": "She speaks about 47 languages."
+            },
+            {
+              "start_s": 71.989,
+              "end_s": 74.236,
+              "text": "identiforo... something."
+            },
+            {
+              "start_s": 79.661,
+              "end_s": 82.798,
+              "text": "Identifutsoro vitsebia. Could that have been the first part?"
+            },
+            {
+              "start_s": 86.243,
+              "end_s": 87.743,
+              "text": "What about the rest?"
+            },
+            {
+              "start_s": 92.957,
+              "end_s": 93.957,
+              "text": "Yes, sir."
+            },
+            {
+              "start_s": 98.731,
+              "end_s": 100.231,
+              "text": "That's what I heard."
+            },
+            {
+              "start_s": 106.759,
+              "end_s": 109.159,
+              "text": "He was wearing this when we found him."
+            },
+            {
+              "start_s": 119.527,
+              "end_s": 120.0,
+              "text": "Hello?"
+            }
+          ]
+        }
+      ],
+      "subtitle_file": "Pioneer.One.S01E01.REDUX.720p.x264-VODO/Pioneer One - 01x01 - Episode 1.REDUX.English.updated.Addic7ed.com.srt",
+      "subtitle_url": "https://archive.org/download/pioneer.one.season1.720p.x264-vodo/Pioneer.One.S01E01.REDUX.720p.x264-VODO/Pioneer%20One%20-%2001x01%20-%20Episode%201.REDUX.English.updated.Addic7ed.com.srt"
+    },
+    {
+      "id": "series-pioneer-one-e02-text",
+      "category": "series",
+      "title": "Pioneer One · Эпизод 2 (с текстом)",
+      "original_title": "Pioneer One S01E02 — scripted",
+      "year": 2011,
+      "country": "США",
+      "director": "Josh Bernhard, Bracey Smith",
+      "language": "en",
+      "description": "Сценарная версия эпизода: 3 роли, английский текст реплик с таймкодами и пауза во время записи. CC BY-NC-SA 4.0.",
+      "start_s": 860.0,
+      "end_s": 980.0,
+      "provider": "Internet Archive",
+      "item_id": "pioneer.one.season1.720p.x264-vodo",
+      "source_url": "https://archive.org/details/pioneer.one.season1.720p.x264-vodo",
+      "video_url": "https://archive.org/download/pioneer.one.season1.720p.x264-vodo/Pioneer.One.S01E02.720p.x264-VODO/Pioneer.One.S01E02.720p.x264-VODO.mp4",
+      "poster_url": "https://archive.org/services/img/pioneer.one.season1.720p.x264-vodo",
+      "license": "CC BY-NC-SA 4.0",
+      "license_url": "https://creativecommons.org/licenses/by-nc-sa/4.0/",
+      "file": "Pioneer.One.S01E02.720p.x264-VODO/Pioneer.One.S01E02.720p.x264-VODO.mp4",
+      "file_size": 224324191,
+      "full_duration_s": 2321.93,
+      "recording_mode": "cue",
+      "roles": [
+        {
+          "role": "Голос 1",
+          "lines": [
+            {
+              "start_s": 0.32,
+              "end_s": 3.234,
+              "text": "Thank you, thank you. It's nice to be appreciated."
+            },
+            {
+              "start_s": 7.802,
+              "end_s": 10.048,
+              "text": "Clive. Clive Anderton. Call me Clive."
+            },
+            {
+              "start_s": 15.068,
+              "end_s": 16.918,
+              "text": "Asteroid hunters, you know."
+            },
+            {
+              "start_s": 22.829,
+              "end_s": 25.629,
+              "text": "I don't suppose you guys got a phone I could?"
+            },
+            {
+              "start_s": 30.894,
+              "end_s": 32.189,
+              "text": "Tom Taylor, how are you?"
+            },
+            {
+              "start_s": 38.401,
+              "end_s": 40.82,
+              "text": "- Thank you very much. - Pleasure's mine."
+            },
+            {
+              "start_s": 43.694,
+              "end_s": 46.497,
+              "text": "Actually before we get to that we'll need you to sign a couple of documents"
+            },
+            {
+              "start_s": 51.415,
+              "end_s": 53.465,
+              "text": "National security and all that."
+            },
+            {
+              "start_s": 65.91,
+              "end_s": 68.261,
+              "text": "Zachary Walzer. How 'bout that..."
+            },
+            {
+              "start_s": 74.664,
+              "end_s": 76.536,
+              "text": "Why am I talking to you? Where's Taylor?"
+            },
+            {
+              "start_s": 81.402,
+              "end_s": 82.819,
+              "text": "Are you really asking?"
+            },
+            {
+              "start_s": 86.785,
+              "end_s": 87.985,
+              "text": "Is he talking?"
+            },
+            {
+              "start_s": 92.489,
+              "end_s": 94.913,
+              "text": "- I wouldn't know, sir. - Of course you wouldn't."
+            },
+            {
+              "start_s": 99.732,
+              "end_s": 102.379,
+              "text": "Tell him the Canadians are threatening to close their borders."
+            },
+            {
+              "start_s": 108.474,
+              "end_s": 109.868,
+              "text": "- Six hours? - That's right."
+            },
+            {
+              "start_s": 113.783,
+              "end_s": 116.09,
+              "text": "Next time I call I want Taylor."
+            }
+          ]
+        },
+        {
+          "role": "Голос 2",
+          "lines": [
+            {
+              "start_s": 3.264,
+              "end_s": 5.218,
+              "text": "What the hell have they got you up here for?"
+            },
+            {
+              "start_s": 10.078,
+              "end_s": 12.539,
+              "text": "- I meant... - I'm out of Goldstone in Arizona"
+            },
+            {
+              "start_s": 17.294,
+              "end_s": 20.492,
+              "text": "Seems we spotted your whatever-it-is before it caught us and came down"
+            },
+            {
+              "start_s": 25.934,
+              "end_s": 27.522,
+              "text": "I think I'm out of my coverage area..."
+            },
+            {
+              "start_s": 32.219,
+              "end_s": 35.832,
+              "text": "First, let me just say it's a privilege to be able to help you guys out"
+            },
+            {
+              "start_s": 41.358,
+              "end_s": 42.508,
+              "text": "So, doctor..."
+            },
+            {
+              "start_s": 46.527,
+              "end_s": 48.783,
+              "text": "- You don't have to sign that. - He really does."
+            },
+            {
+              "start_s": 54.228,
+              "end_s": 55.528,
+              "text": "Where do I sign?"
+            },
+            {
+              "start_s": 70.839,
+              "end_s": 71.939,
+              "text": "Who is this?"
+            },
+            {
+              "start_s": 76.566,
+              "end_s": 79.298,
+              "text": "He's indisposed at the moment, sir, he asked me to..."
+            },
+            {
+              "start_s": 82.849,
+              "end_s": 84.225,
+              "text": "No. Where's Taylor?"
+            },
+            {
+              "start_s": 88.424,
+              "end_s": 90.607,
+              "text": "I don't believe so, but he's, uh, doing better as I understand."
+            },
+            {
+              "start_s": 95.666,
+              "end_s": 98.529,
+              "text": "Is there anything I can pass on to Director Taylor for you?"
+            },
+            {
+              "start_s": 102.409,
+              "end_s": 105.965,
+              "text": "I'm dispatching a team to extract the suspect before that happens."
+            },
+            {
+              "start_s": 109.898,
+              "end_s": 112.438,
+              "text": "- Remind me again who I'm talking to? - Agent DiLeo, sir."
+            },
+            {
+              "start_s": 117.871,
+              "end_s": 118.871,
+              "text": "Yes sir."
+            }
+          ]
+        },
+        {
+          "role": "Голос 3",
+          "lines": [
+            {
+              "start_s": 5.248,
+              "end_s": 7.772,
+              "text": "- Did they pick you up in a helicopter too? - Who are you exactly?"
+            },
+            {
+              "start_s": 12.569,
+              "end_s": 15.038,
+              "text": "we work with Spaceguard tracking Near-Earth-Objects"
+            },
+            {
+              "start_s": 20.522,
+              "end_s": 22.799,
+              "text": "I guess they called me in to help you out."
+            },
+            {
+              "start_s": 27.552,
+              "end_s": 30.568,
+              "text": "- Oh. Good, mister...? - Anderton, call me Clive."
+            },
+            {
+              "start_s": 35.862,
+              "end_s": 38.371,
+              "text": "I really admire what you do, if I may say so."
+            },
+            {
+              "start_s": 42.643,
+              "end_s": 43.664,
+              "text": "You want to fill me in?"
+            },
+            {
+              "start_s": 49.128,
+              "end_s": 51.385,
+              "text": "Of course, no problem, I understand."
+            },
+            {
+              "start_s": 60.355,
+              "end_s": 64.247,
+              "text": "Alrigth, I'll leave you to it. Agent Larson will get you everything you need."
+            },
+            {
+              "start_s": 72.59,
+              "end_s": 74.634,
+              "text": "Adlai DiLeo, sir, I'm with the Helena office."
+            },
+            {
+              "start_s": 79.328,
+              "end_s": 80.628,
+              "text": "How old are you?"
+            },
+            {
+              "start_s": 84.255,
+              "end_s": 86.582,
+              "text": "Director Taylor is with the suspect, sir."
+            },
+            {
+              "start_s": 90.637,
+              "end_s": 92.268,
+              "text": "Better enough to be moved?"
+            },
+            {
+              "start_s": 98.559,
+              "end_s": 99.559,
+              "text": "Yes."
+            },
+            {
+              "start_s": 106.481,
+              "end_s": 108.301,
+              "text": "They'll reach you there in six hours."
+            },
+            {
+              "start_s": 112.468,
+              "end_s": 113.468,
+              "text": "Fine."
+            }
+          ]
+        }
+      ],
+      "subtitle_file": "Pioneer.One.S01E02.720p.x264-VODO/Pioneer One - 01x02 - The Man From Mars.VODO.English.updated.Addic7ed.com.srt",
+      "subtitle_url": "https://archive.org/download/pioneer.one.season1.720p.x264-vodo/Pioneer.One.S01E02.720p.x264-VODO/Pioneer%20One%20-%2001x02%20-%20The%20Man%20From%20Mars.VODO.English.updated.Addic7ed.com.srt"
+    },
+    {
+      "id": "series-pioneer-one-e03-text",
+      "category": "series",
+      "title": "Pioneer One · Эпизод 3 (с текстом)",
+      "original_title": "Pioneer One S01E03 — scripted",
+      "year": 2011,
+      "country": "США",
+      "director": "Josh Bernhard, Bracey Smith",
+      "language": "en",
+      "description": "Сценарная версия эпизода: 3 роли, английский текст реплик с таймкодами и пауза во время записи. CC BY-NC-SA 4.0.",
+      "start_s": 1160.0,
+      "end_s": 1280.0,
+      "provider": "Internet Archive",
+      "item_id": "pioneer.one.season1.720p.x264-vodo",
+      "source_url": "https://archive.org/details/pioneer.one.season1.720p.x264-vodo",
+      "video_url": "https://archive.org/download/pioneer.one.season1.720p.x264-vodo/Pioneer.One.S01E03.720p.x264-VODO/Pioneer.One.S01E03.720p.x264-VODO.mp4",
+      "poster_url": "https://archive.org/services/img/pioneer.one.season1.720p.x264-vodo",
+      "license": "CC BY-NC-SA 4.0",
+      "license_url": "https://creativecommons.org/licenses/by-nc-sa/4.0/",
+      "file": "Pioneer.One.S01E03.720p.x264-VODO/Pioneer.One.S01E03.720p.x264-VODO.mp4",
+      "file_size": 183579722,
+      "full_duration_s": 1906.38,
+      "recording_mode": "cue",
+      "roles": [
+        {
+          "role": "Голос 1",
+          "lines": [
+            {
+              "start_s": 1.397,
+              "end_s": 4.389,
+              "text": "- She's the best you got? - Given the circumstances? Hell, yes."
+            },
+            {
+              "start_s": 9.202,
+              "end_s": 10.352,
+              "text": "Osteoporosis."
+            },
+            {
+              "start_s": 18.834,
+              "end_s": 21.742,
+              "text": "after extended periods at zero gravity"
+            },
+            {
+              "start_s": 27.342,
+              "end_s": 31.125,
+              "text": "Unless he is a 90-year-old woman, it's the only plausible explanation."
+            },
+            {
+              "start_s": 35.387,
+              "end_s": 37.04,
+              "text": "A word or two from you might be helpful."
+            },
+            {
+              "start_s": 41.425,
+              "end_s": 44.795,
+              "text": "if we would get on the same page and start believing..."
+            },
+            {
+              "start_s": 49.24,
+              "end_s": 52.773,
+              "text": "Okay, I'm gonna need you to start preparing a brief of everything we know so far."
+            },
+            {
+              "start_s": 55.75,
+              "end_s": 57.304,
+              "text": "Before he broke his arm..."
+            },
+            {
+              "start_s": 65.438,
+              "end_s": 66.438,
+              "text": "Anyone?"
+            },
+            {
+              "start_s": 77.387,
+              "end_s": 80.713,
+              "text": "I haven't found anything that even hints at a manned mission to Mars."
+            },
+            {
+              "start_s": 85.375,
+              "end_s": 86.375,
+              "text": "Irrelevant."
+            },
+            {
+              "start_s": 94.717,
+              "end_s": 96.406,
+              "text": "- Sputnik 2. - Exactly."
+            },
+            {
+              "start_s": 103.279,
+              "end_s": 105.194,
+              "text": "but they're still trying to poke holes in the story."
+            },
+            {
+              "start_s": 109.517,
+              "end_s": 111.388,
+              "text": "gathered outside the North entrance into the base."
+            },
+            {
+              "start_s": 115.016,
+              "end_s": 116.029,
+              "text": "What are they protesting?"
+            }
+          ]
+        },
+        {
+          "role": "Голос 2",
+          "lines": [
+            {
+              "start_s": 4.419,
+              "end_s": 5.533,
+              "text": "She can handle it."
+            },
+            {
+              "start_s": 11.516,
+              "end_s": 14.959,
+              "text": "This isn't a 90-year-old woman we're dealing with here."
+            },
+            {
+              "start_s": 21.772,
+              "end_s": 24.914,
+              "text": "mimicking the symptoms of osteoporosis."
+            },
+            {
+              "start_s": 31.155,
+              "end_s": 32.694,
+              "text": "How's Jane?"
+            },
+            {
+              "start_s": 37.07,
+              "end_s": 39.451,
+              "text": "She couldn't have known that anything like this could happen."
+            },
+            {
+              "start_s": 44.825,
+              "end_s": 47.39,
+              "text": "that Yuri is actually from Mars..."
+            },
+            {
+              "start_s": 52.803,
+              "end_s": 54.268,
+              "text": "Pros and cons."
+            },
+            {
+              "start_s": 57.576,
+              "end_s": 59.063,
+              "text": "Jane got him to scribble this."
+            },
+            {
+              "start_s": 71.928,
+              "end_s": 73.864,
+              "text": "Okay, let's lay all our cards out. Where are we at?"
+            },
+            {
+              "start_s": 80.743,
+              "end_s": 83.34,
+              "text": "And as near as I can tell, the capsule that Yuri arrived in"
+            },
+            {
+              "start_s": 86.647,
+              "end_s": 90.184,
+              "text": "The observatory images show the capsule coming from deep space."
+            },
+            {
+              "start_s": 96.652,
+              "end_s": 100.398,
+              "text": "NASA spent billions on a space pen and the Russians just used a pencil."
+            },
+            {
+              "start_s": 105.224,
+              "end_s": 107.604,
+              "text": "And the protesters outside have started attracting cameras."
+            },
+            {
+              "start_s": 111.418,
+              "end_s": 112.646,
+              "text": "When were you gonna tell me?"
+            },
+            {
+              "start_s": 116.059,
+              "end_s": 118.615,
+              "text": "Some signs are protesting nuclear proliferation for some reason,"
+            }
+          ]
+        },
+        {
+          "role": "Голос 3",
+          "lines": [
+            {
+              "start_s": 5.563,
+              "end_s": 8.938,
+              "text": "Then explain to me how the kid broke his arm lying in bed."
+            },
+            {
+              "start_s": 15.364,
+              "end_s": 18.804,
+              "text": "Astronauts experience severe loss in bone density"
+            },
+            {
+              "start_s": 25.758,
+              "end_s": 26.758,
+              "text": "Plausible."
+            },
+            {
+              "start_s": 33.574,
+              "end_s": 35.052,
+              "text": "She's a little spooked."
+            },
+            {
+              "start_s": 39.481,
+              "end_s": 41.395,
+              "text": "Actually, yes, she could have"
+            },
+            {
+              "start_s": 47.42,
+              "end_s": 49.21,
+              "text": "like all the evidence say he is."
+            },
+            {
+              "start_s": 54.4,
+              "end_s": 55.72,
+              "text": "One other thing?"
+            },
+            {
+              "start_s": 60.547,
+              "end_s": 63.467,
+              "text": "- What is it? - I'm a doctor, not a cryptographer."
+            },
+            {
+              "start_s": 73.996,
+              "end_s": 77.357,
+              "text": "I've been doing all the research I can on the history of the Soviet space program."
+            },
+            {
+              "start_s": 83.37,
+              "end_s": 85.345,
+              "text": "was never designed for anything like that"
+            },
+            {
+              "start_s": 90.419,
+              "end_s": 94.545,
+              "text": "The Soviets have always used tried and proven hardware to get results."
+            },
+            {
+              "start_s": 101.09,
+              "end_s": 103.249,
+              "text": "- Media? - Quieter since the press conference"
+            },
+            {
+              "start_s": 107.634,
+              "end_s": 109.487,
+              "text": "- What protesters? - There's a small group"
+            },
+            {
+              "start_s": 112.676,
+              "end_s": 114.986,
+              "text": "We have them secured beyond the perimeter. Nothing to worry about."
+            }
+          ]
+        }
+      ],
+      "subtitle_file": "Pioneer.One.S01E03.720p.x264-VODO/Pioneer One - 01x03 - Alone in the Night.VODO.English.updated.Addic7ed.com.srt",
+      "subtitle_url": "https://archive.org/download/pioneer.one.season1.720p.x264-vodo/Pioneer.One.S01E03.720p.x264-VODO/Pioneer%20One%20-%2001x03%20-%20Alone%20in%20the%20Night.VODO.English.updated.Addic7ed.com.srt"
+    },
+    {
+      "id": "series-pioneer-one-e04-text",
+      "category": "series",
+      "title": "Pioneer One · Эпизод 4 (с текстом)",
+      "original_title": "Pioneer One S01E04 — scripted",
+      "year": 2011,
+      "country": "США",
+      "director": "Josh Bernhard, Bracey Smith",
+      "language": "en",
+      "description": "Сценарная версия эпизода: 3 роли, английский текст реплик с таймкодами и пауза во время записи. CC BY-NC-SA 4.0.",
+      "start_s": 390.0,
+      "end_s": 510.0,
+      "provider": "Internet Archive",
+      "item_id": "pioneer.one.season1.720p.x264-vodo",
+      "source_url": "https://archive.org/details/pioneer.one.season1.720p.x264-vodo",
+      "video_url": "https://archive.org/download/pioneer.one.season1.720p.x264-vodo/Pioneer.One.S01E04.720p.x264-VODO/Pioneer.One.S01E04.720p.x264-VODO.mp4",
+      "poster_url": "https://archive.org/services/img/pioneer.one.season1.720p.x264-vodo",
+      "license": "CC BY-NC-SA 4.0",
+      "license_url": "https://creativecommons.org/licenses/by-nc-sa/4.0/",
+      "file": "Pioneer.One.S01E04.720p.x264-VODO/Pioneer.One.S01E04.720p.x264-VODO.mp4",
+      "file_size": 197432082,
+      "full_duration_s": 2057.2,
+      "recording_mode": "cue",
+      "roles": [
+        {
+          "role": "Голос 1",
+          "lines": [
+            {
+              "start_s": 0.002,
+              "end_s": 1.003,
+              "text": "He sent me."
+            },
+            {
+              "start_s": 4.591,
+              "end_s": 7.596,
+              "text": "Deputies? I wish to deal directly with Secretary Miller."
+            },
+            {
+              "start_s": 12.238,
+              "end_s": 14.442,
+              "text": "and the President of the United States."
+            },
+            {
+              "start_s": 21.87,
+              "end_s": 23.42,
+              "text": "So, Mr. Ambassador..."
+            },
+            {
+              "start_s": 28.478,
+              "end_s": 32.16,
+              "text": "Something fell out of the sky and spread radiation over my country."
+            },
+            {
+              "start_s": 37.555,
+              "end_s": 39.191,
+              "text": "What can you tell us about that?"
+            },
+            {
+              "start_s": 46.008,
+              "end_s": 50.222,
+              "text": "I seem to recall ten of your spies turning up in New Jersey not too long ago."
+            },
+            {
+              "start_s": 55.997,
+              "end_s": 58.994,
+              "text": "As your president says, let us cut bullshit, yes?"
+            },
+            {
+              "start_s": 62.23,
+              "end_s": 63.232,
+              "text": "No."
+            },
+            {
+              "start_s": 68.391,
+              "end_s": 70.823,
+              "text": "I may have misunderstood your accent, did you say..."
+            },
+            {
+              "start_s": 74.204,
+              "end_s": 75.688,
+              "text": "and you understand me fine."
+            },
+            {
+              "start_s": 81.582,
+              "end_s": 82.644,
+              "text": "Forgive me,"
+            },
+            {
+              "start_s": 87.588,
+              "end_s": 90.043,
+              "text": "- you call it a lie, yes? - It wasn't a lie."
+            },
+            {
+              "start_s": 96.399,
+              "end_s": 98.267,
+              "text": "Surely you know when you lose people."
+            },
+            {
+              "start_s": 103.094,
+              "end_s": 105.298,
+              "text": "We insist they be returned to us immediately."
+            },
+            {
+              "start_s": 110.452,
+              "end_s": 112.698,
+              "text": "And why did they crash in my backyard?"
+            }
+          ]
+        },
+        {
+          "role": "Голос 2",
+          "lines": [
+            {
+              "start_s": 1.033,
+              "end_s": 2.713,
+              "text": "- I do not know you. - Eric McClellan."
+            },
+            {
+              "start_s": 7.626,
+              "end_s": 9.512,
+              "text": "I've been made the point man in this matter."
+            },
+            {
+              "start_s": 14.917,
+              "end_s": 16.642,
+              "text": "I'm the guy you want to talk to."
+            },
+            {
+              "start_s": 24.589,
+              "end_s": 26.638,
+              "text": "What isn't your government telling us?"
+            },
+            {
+              "start_s": 33.235,
+              "end_s": 34.362,
+              "text": "We believe..."
+            },
+            {
+              "start_s": 39.292,
+              "end_s": 42.795,
+              "text": "Please, Mr. Secretary, you speak to me like I am your enemy."
+            },
+            {
+              "start_s": 50.939,
+              "end_s": 53.754,
+              "text": "Or were we to assume they just didn't get that memo?"
+            },
+            {
+              "start_s": 59.024,
+              "end_s": 60.024,
+              "text": "Let's."
+            },
+            {
+              "start_s": 63.262,
+              "end_s": 66.523,
+              "text": "We know that you are holding one or more of our cosmonauts."
+            },
+            {
+              "start_s": 71.007,
+              "end_s": 72.057,
+              "text": "cosmonauts?"
+            },
+            {
+              "start_s": 76.119,
+              "end_s": 78.96,
+              "text": "Can we agree that the story of the satellite was a lie?"
+            },
+            {
+              "start_s": 82.674,
+              "end_s": 85.107,
+              "text": "sometimes my English fails me, but when you..."
+            },
+            {
+              "start_s": 90.263,
+              "end_s": 92.788,
+              "text": "Do most satellites have people inside of them?"
+            },
+            {
+              "start_s": 99.769,
+              "end_s": 101.519,
+              "text": "These cosmonauts were lost..."
+            },
+            {
+              "start_s": 105.328,
+              "end_s": 107.51,
+              "text": "Mr. Ambassador, I don't understand."
+            },
+            {
+              "start_s": 113.199,
+              "end_s": 114.549,
+              "text": "They have come..."
+            }
+          ]
+        },
+        {
+          "role": "Голос 3",
+          "lines": [
+            {
+              "start_s": 2.743,
+              "end_s": 4.561,
+              "text": "I'm one of Secretary Miller's deputies."
+            },
+            {
+              "start_s": 9.542,
+              "end_s": 12.208,
+              "text": "My authority comes directly from Secretary Miller"
+            },
+            {
+              "start_s": 19.147,
+              "end_s": 20.542,
+              "text": "Very well."
+            },
+            {
+              "start_s": 26.668,
+              "end_s": 28.448,
+              "text": "What are we not telling you?"
+            },
+            {
+              "start_s": 34.581,
+              "end_s": 37.29,
+              "text": "no, we know it was Soviet hardware."
+            },
+            {
+              "start_s": 43.703,
+              "end_s": 45.216,
+              "text": "The Cold War is over."
+            },
+            {
+              "start_s": 53.983,
+              "end_s": 55.183,
+              "text": "Mr. McClellan."
+            },
+            {
+              "start_s": 60.968,
+              "end_s": 62.118,
+              "text": "We believe..."
+            },
+            {
+              "start_s": 66.989,
+              "end_s": 68.361,
+              "text": "I'm sorry, Mr. Ambassador,"
+            },
+            {
+              "start_s": 72.168,
+              "end_s": 74.174,
+              "text": "Yes, that is what I have said"
+            },
+            {
+              "start_s": 78.99,
+              "end_s": 81.292,
+              "text": "I wouldn't categorize it that way."
+            },
+            {
+              "start_s": 85.451,
+              "end_s": 87.412,
+              "text": "say something that is not the truth..."
+            },
+            {
+              "start_s": 92.818,
+              "end_s": 96.369,
+              "text": "If you lost cosmonauts, why didn't the Russian space agency contact us?"
+            },
+            {
+              "start_s": 101.695,
+              "end_s": 102.944,
+              "text": "longtime ago."
+            },
+            {
+              "start_s": 108.055,
+              "end_s": 110.422,
+              "text": "What were these cosmonauts doing? Where did they come from?"
+            },
+            {
+              "start_s": 117.944,
+              "end_s": 119.58,
+              "text": "from a far away place."
+            }
+          ]
+        }
+      ],
+      "subtitle_file": "Pioneer.One.S01E04.720p.x264-VODO/Pioneer One - 01x04 - Triangular Diplomacy.Xvid,720p,Theora.English.updated.Addic7ed.com.srt",
+      "subtitle_url": "https://archive.org/download/pioneer.one.season1.720p.x264-vodo/Pioneer.One.S01E04.720p.x264-VODO/Pioneer%20One%20-%2001x04%20-%20Triangular%20Diplomacy.Xvid%2C720p%2CTheora.English.updated.Addic7ed.com.srt"
+    },
+    {
+      "id": "series-pioneer-one-e05-text",
+      "category": "series",
+      "title": "Pioneer One · Эпизод 5 (с текстом)",
+      "original_title": "Pioneer One S01E05 — scripted",
+      "year": 2011,
+      "country": "США",
+      "director": "Josh Bernhard, Bracey Smith",
+      "language": "en",
+      "description": "Сценарная версия эпизода: 3 роли, английский текст реплик с таймкодами и пауза во время записи. CC BY-NC-SA 4.0.",
+      "start_s": 1240.0,
+      "end_s": 1360.0,
+      "provider": "Internet Archive",
+      "item_id": "pioneer.one.season1.720p.x264-vodo",
+      "source_url": "https://archive.org/details/pioneer.one.season1.720p.x264-vodo",
+      "video_url": "https://archive.org/download/pioneer.one.season1.720p.x264-vodo/Pioneer.One.S01E05.720p.x264-VODO/Pioneer.One.S01E05.720p.x264-VODO.mp4",
+      "poster_url": "https://archive.org/services/img/pioneer.one.season1.720p.x264-vodo",
+      "license": "CC BY-NC-SA 4.0",
+      "license_url": "https://creativecommons.org/licenses/by-nc-sa/4.0/",
+      "file": "Pioneer.One.S01E05.720p.x264-VODO/Pioneer.One.S01E05.720p.x264-VODO.mp4",
+      "file_size": 232546498,
+      "full_duration_s": 2416.17,
+      "recording_mode": "cue",
+      "roles": [
+        {
+          "role": "Голос 1",
+          "lines": [
+            {
+              "start_s": 1.043,
+              "end_s": 2.243,
+              "text": "Call me Glenn."
+            },
+            {
+              "start_s": 9.116,
+              "end_s": 10.77,
+              "text": "Well, this is water..."
+            },
+            {
+              "start_s": 16.558,
+              "end_s": 18.63,
+              "text": "to determine whether or not it has come from Mars."
+            },
+            {
+              "start_s": 25.38,
+              "end_s": 28.06,
+              "text": "And, hopefully, this... herovina will demonstrate this."
+            },
+            {
+              "start_s": 32.996,
+              "end_s": 34.082,
+              "text": "is worth a shot."
+            },
+            {
+              "start_s": 40.583,
+              "end_s": 41.912,
+              "text": "More than possible."
+            },
+            {
+              "start_s": 45.654,
+              "end_s": 47.098,
+              "text": "It would certainly change the game."
+            },
+            {
+              "start_s": 51.998,
+              "end_s": 53.925,
+              "text": "Speaking of water flowing."
+            },
+            {
+              "start_s": 63.442,
+              "end_s": 65.72,
+              "text": "- Yuri? - Yeah, have you spoken with him?"
+            },
+            {
+              "start_s": 70.214,
+              "end_s": 71.214,
+              "text": "Small."
+            },
+            {
+              "start_s": 75.483,
+              "end_s": 77.302,
+              "text": "I have. Many times."
+            },
+            {
+              "start_s": 83.689,
+              "end_s": 86.842,
+              "text": "You didn't make a very good impression showing up the way you did."
+            },
+            {
+              "start_s": 95.293,
+              "end_s": 96.793,
+              "text": "I'll talk to Taylor."
+            },
+            {
+              "start_s": 100.111,
+              "end_s": 102.417,
+              "text": "I'm sorry if it made things inconvenient for you"
+            },
+            {
+              "start_s": 107.063,
+              "end_s": 110.218,
+              "text": "I don't think you do. This thing is so much bigger than what you think."
+            },
+            {
+              "start_s": 114.153,
+              "end_s": 116.261,
+              "text": "Maybe you wouldn't have such a huge chip on your shoulder"
+            }
+          ]
+        },
+        {
+          "role": "Голос 2",
+          "lines": [
+            {
+              "start_s": 2.273,
+              "end_s": 4.958,
+              "text": "It must sound to you like we speak another language."
+            },
+            {
+              "start_s": 10.8,
+              "end_s": 12.89,
+              "text": "taken from inside the capsule."
+            },
+            {
+              "start_s": 18.66,
+              "end_s": 23.196,
+              "text": "We've known since the 70s that the D to H ratio on Mars is different from Earth's."
+            },
+            {
+              "start_s": 28.09,
+              "end_s": 29.705,
+              "text": "If it's not contaminated."
+            },
+            {
+              "start_s": 34.112,
+              "end_s": 37.328,
+              "text": "And if we can prove that this water came from Mars..."
+            },
+            {
+              "start_s": 41.942,
+              "end_s": 43.542,
+              "text": "Where there's water..."
+            },
+            {
+              "start_s": 47.128,
+              "end_s": 49.823,
+              "text": "There's even some evidence that water still flows"
+            },
+            {
+              "start_s": 54.154,
+              "end_s": 55.854,
+              "text": "Nature calls, gentlemen."
+            },
+            {
+              "start_s": 65.75,
+              "end_s": 67.354,
+              "text": "He's only just started talking."
+            },
+            {
+              "start_s": 71.991,
+              "end_s": 73.041,
+              "text": "Frightened."
+            },
+            {
+              "start_s": 78.234,
+              "end_s": 79.684,
+              "text": "When can I see him?"
+            },
+            {
+              "start_s": 86.872,
+              "end_s": 89.253,
+              "text": "But I am here now. What harm can I do?"
+            },
+            {
+              "start_s": 97.375,
+              "end_s": 98.279,
+              "text": "Absolutely not."
+            },
+            {
+              "start_s": 102.447,
+              "end_s": 104.79,
+              "text": "Inconvenient? I don't think you understand that word."
+            },
+            {
+              "start_s": 110.248,
+              "end_s": 111.599,
+              "text": "No, it's bigger than you think."
+            },
+            {
+              "start_s": 116.291,
+              "end_s": 119.384,
+              "text": "if you learned how to work with people instead of talking down to them all the time."
+            }
+          ]
+        },
+        {
+          "role": "Голос 3",
+          "lines": [
+            {
+              "start_s": 6.345,
+              "end_s": 7.911,
+              "text": "What are you doing exactly?"
+            },
+            {
+              "start_s": 13.18,
+              "end_s": 16.528,
+              "text": "This gas chromatograph will show us the deuterium hydrogen ratio"
+            },
+            {
+              "start_s": 23.226,
+              "end_s": 25.35,
+              "text": "Mars has a completely different chemical history."
+            },
+            {
+              "start_s": 30.312,
+              "end_s": 31.712,
+              "text": "Yeah, but, as you say..."
+            },
+            {
+              "start_s": 37.997,
+              "end_s": 40.337,
+              "text": "Then maintaining life on the surface would be possible."
+            },
+            {
+              "start_s": 43.724,
+              "end_s": 45.624,
+              "text": "there is potential for life."
+            },
+            {
+              "start_s": 49.853,
+              "end_s": 51.699,
+              "text": "on the surface during the summer season."
+            },
+            {
+              "start_s": 61.735,
+              "end_s": 62.984,
+              "text": "Zachary. The boy."
+            },
+            {
+              "start_s": 67.583,
+              "end_s": 68.883,
+              "text": "What is he like?"
+            },
+            {
+              "start_s": 73.071,
+              "end_s": 75.281,
+              "text": "Of course. The ordeal! Can you imagine?"
+            },
+            {
+              "start_s": 80.68,
+              "end_s": 82.818,
+              "text": "I don't know if that's possible, Aleksei."
+            },
+            {
+              "start_s": 89.658,
+              "end_s": 91.906,
+              "text": "That's not how these people think."
+            },
+            {
+              "start_s": 98.309,
+              "end_s": 100.081,
+              "text": "- I know it was a mistake. - You think?"
+            },
+            {
+              "start_s": 104.82,
+              "end_s": 107.033,
+              "text": "I realize the position I put you in."
+            },
+            {
+              "start_s": 111.629,
+              "end_s": 114.123,
+              "text": "Please, I have had it up to here with your bullshit."
+            }
+          ]
+        }
+      ],
+      "subtitle_file": "Pioneer.One.S01E05.720p.x264-VODO/Pioneer One - 01x05 - Sea Change.Xvid,720p.English.updated.Addic7ed.com.srt",
+      "subtitle_url": "https://archive.org/download/pioneer.one.season1.720p.x264-vodo/Pioneer.One.S01E05.720p.x264-VODO/Pioneer%20One%20-%2001x05%20-%20Sea%20Change.Xvid%2C720p.English.updated.Addic7ed.com.srt"
+    },
+    {
+      "id": "series-pioneer-one-e06-text",
+      "category": "series",
+      "title": "Pioneer One · Эпизод 6 (с текстом)",
+      "original_title": "Pioneer One S01E06 — scripted",
+      "year": 2011,
+      "country": "США",
+      "director": "Josh Bernhard, Bracey Smith",
+      "language": "en",
+      "description": "Сценарная версия финала сезона: 3 роли, английский текст реплик с таймкодами и пауза во время записи. CC BY-NC-SA 4.0.",
+      "start_s": 440.0,
+      "end_s": 560.0,
+      "provider": "Internet Archive",
+      "item_id": "pioneer.one.season1.720p.x264-vodo",
+      "source_url": "https://archive.org/details/pioneer.one.season1.720p.x264-vodo",
+      "video_url": "https://archive.org/download/pioneer.one.season1.720p.x264-vodo/Pioneer.One.S01E06.720p.x264-VODO/Pioneer.One.S01E06.720p.x264-VODO.mp4",
+      "poster_url": "https://archive.org/services/img/pioneer.one.season1.720p.x264-vodo",
+      "license": "CC BY-NC-SA 4.0",
+      "license_url": "https://creativecommons.org/licenses/by-nc-sa/4.0/",
+      "file": "Pioneer.One.S01E06.720p.x264-VODO/Pioneer.One.S01E06.720p.x264-VODO.mp4",
+      "file_size": 256470706,
+      "full_duration_s": 2674.94,
+      "recording_mode": "cue",
+      "roles": [
+        {
+          "role": "Голос 1",
+          "lines": [
+            {
+              "start_s": 1.5,
+              "end_s": 2.7,
+              "text": "What happened?"
+            },
+            {
+              "start_s": 5.338,
+              "end_s": 7.982,
+              "text": "The explosion was a diversion to divert us from the main target."
+            },
+            {
+              "start_s": 11.355,
+              "end_s": 12.355,
+              "text": "the perimeter secured."
+            },
+            {
+              "start_s": 16.908,
+              "end_s": 18.208,
+              "text": "Was anyone hurt?"
+            },
+            {
+              "start_s": 27.964,
+              "end_s": 29.464,
+              "text": "Calgary's gone dark."
+            },
+            {
+              "start_s": 34.358,
+              "end_s": 37.693,
+              "text": "This wasn't some nut who a bomb strapped to his chest. This was surgical."
+            },
+            {
+              "start_s": 43.415,
+              "end_s": 44.634,
+              "text": "Oh for god's sake..."
+            },
+            {
+              "start_s": 48.219,
+              "end_s": 50.896,
+              "text": "Why am I hearing about this for the first time now? Huh?"
+            },
+            {
+              "start_s": 54.281,
+              "end_s": 56.997,
+              "text": "- Did you get any on you? - When I say now I mean ten minutes ago."
+            },
+            {
+              "start_s": 61.185,
+              "end_s": 64.431,
+              "text": "Your attention. This has just been made a Canadian operation."
+            },
+            {
+              "start_s": 69.17,
+              "end_s": 70.768,
+              "text": "- You think? - Line one."
+            },
+            {
+              "start_s": 79.678,
+              "end_s": 81.196,
+              "text": "- I know. - What do you want to do?"
+            },
+            {
+              "start_s": 85.423,
+              "end_s": 87.901,
+              "text": "I think the circumstances have changed, don't you?"
+            },
+            {
+              "start_s": 91.948,
+              "end_s": 93.885,
+              "text": "Headed toward Alaskan airspace, yes sir."
+            },
+            {
+              "start_s": 99.633,
+              "end_s": 101.064,
+              "text": "Flight 00-7."
+            },
+            {
+              "start_s": 107.024,
+              "end_s": 108.024,
+              "text": "They did."
+            },
+            {
+              "start_s": 112.692,
+              "end_s": 113.697,
+              "text": "and that's optimistic."
+            }
+          ]
+        },
+        {
+          "role": "Голос 2",
+          "lines": [
+            {
+              "start_s": 2.994,
+              "end_s": 3.994,
+              "text": "He's gone!"
+            },
+            {
+              "start_s": 8.096,
+              "end_s": 9.979,
+              "text": "- Who took him? - From the way they fought hand to hand"
+            },
+            {
+              "start_s": 12.385,
+              "end_s": 15.171,
+              "text": "A fight broke out in the group of protesters about the same time,"
+            },
+            {
+              "start_s": 20.726,
+              "end_s": 22.697,
+              "text": "The president's called a meeting of the Security Council."
+            },
+            {
+              "start_s": 30.762,
+              "end_s": 32.671,
+              "text": "Anything from the Russian embassy?"
+            },
+            {
+              "start_s": 37.723,
+              "end_s": 41.291,
+              "text": "Air Traffic Control in Alaska reported that a 747 broadcasting a civilian code"
+            },
+            {
+              "start_s": 44.664,
+              "end_s": 46.787,
+              "text": "so at 2:30 this morning failing to respond by radio"
+            },
+            {
+              "start_s": 51.441,
+              "end_s": 53.046,
+              "text": "Things are getting missed!"
+            },
+            {
+              "start_s": 57.209,
+              "end_s": 58.748,
+              "text": "The civilians are in lockdown."
+            },
+            {
+              "start_s": 65.7,
+              "end_s": 67.652,
+              "text": "Have the Canadians grounded their air traffic yet?"
+            },
+            {
+              "start_s": 75.509,
+              "end_s": 76.509,
+              "text": "Yes, sir."
+            },
+            {
+              "start_s": 81.654,
+              "end_s": 83.431,
+              "text": "- Vernon can stall. - Shouldn't we cancel?"
+            },
+            {
+              "start_s": 88.147,
+              "end_s": 89.414,
+              "text": "We have something."
+            },
+            {
+              "start_s": 94.747,
+              "end_s": 96.479,
+              "text": "- Korean Airlines? - Yes, sir."
+            },
+            {
+              "start_s": 101.433,
+              "end_s": 103.813,
+              "text": "No response to calls from air traffic control."
+            },
+            {
+              "start_s": 108.054,
+              "end_s": 109.554,
+              "text": "This is a diversion."
+            },
+            {
+              "start_s": 115.324,
+              "end_s": 117.524,
+              "text": "One voice at a time, please."
+            }
+          ]
+        },
+        {
+          "role": "Голос 3",
+          "lines": [
+            {
+              "start_s": 4.182,
+              "end_s": 5.308,
+              "text": "They took the boy."
+            },
+            {
+              "start_s": 10.009,
+              "end_s": 11.325,
+              "text": "- I'd say they were Russian. - I thought you said you had"
+            },
+            {
+              "start_s": 15.202,
+              "end_s": 16.702,
+              "text": "it drew my men away."
+            },
+            {
+              "start_s": 22.727,
+              "end_s": 25.825,
+              "text": "Well you tell him to wake his ass up and get him on the phone, you hear me?"
+            },
+            {
+              "start_s": 33.225,
+              "end_s": 34.225,
+              "text": "Russians?"
+            },
+            {
+              "start_s": 41.321,
+              "end_s": 43.385,
+              "text": "veered off its flight path at 02:30 hours..."
+            },
+            {
+              "start_s": 46.817,
+              "end_s": 48.189,
+              "text": "before crossing the Canadian border."
+            },
+            {
+              "start_s": 53.201,
+              "end_s": 54.251,
+              "text": "Oh, dammit!"
+            },
+            {
+              "start_s": 59.373,
+              "end_s": 60.832,
+              "text": "- What? - Everyone,"
+            },
+            {
+              "start_s": 67.683,
+              "end_s": 69.14,
+              "text": "I think the Prime Minister just gave the order."
+            },
+            {
+              "start_s": 76.613,
+              "end_s": 79.648,
+              "text": "You do realize we have about a hundred reporters about to descend on this place."
+            },
+            {
+              "start_s": 83.461,
+              "end_s": 85.393,
+              "text": "We can't just tell them to forget about it and go home."
+            },
+            {
+              "start_s": 89.444,
+              "end_s": 91.798,
+              "text": "It's identified as Korean Airlines flight seven."
+            },
+            {
+              "start_s": 98.117,
+              "end_s": 99.603,
+              "text": "What the hell is going on here?"
+            },
+            {
+              "start_s": 104.412,
+              "end_s": 106.647,
+              "text": "The guys we're looking for got out on a chopper you said."
+            },
+            {
+              "start_s": 109.742,
+              "end_s": 112.661,
+              "text": "It's a mess up there. They won't get all their planes on the ground for another hour"
+            },
+            {
+              "start_s": 117.554,
+              "end_s": 118.799,
+              "text": "Can you hold, please?"
+            }
+          ]
+        }
+      ],
+      "subtitle_file": "Pioneer.One.S01E06.720p.x264-VODO/Pioneer One - 01x06 - War of the World.Xvid-VODO.English.updated.Addic7ed.com.srt",
+      "subtitle_url": "https://archive.org/download/pioneer.one.season1.720p.x264-vodo/Pioneer.One.S01E06.720p.x264-VODO/Pioneer%20One%20-%2001x06%20-%20War%20of%20the%20World.Xvid-VODO.English.updated.Addic7ed.com.srt"
+    },
+    {
+      "id": "animation-cosmos-laundromat-text",
+      "category": "animation",
+      "title": "Космическая прачечная: Первый цикл (с текстом)",
+      "original_title": "Cosmos Laundromat: First Cycle — scripted",
+      "year": 2015,
+      "country": "Нидерланды",
+      "director": "Mathieu Auvray",
+      "language": "en",
+      "description": "Сценарная версия фантастической короткометражки: 3 роли, английский текст реплик с таймкодами и пауза во время записи. CC BY 4.0.",
+      "start_s": 220.0,
+      "end_s": 340.0,
+      "provider": "Internet Archive",
+      "item_id": "CosmosLaundromatFirstCycle",
+      "source_url": "https://archive.org/details/CosmosLaundromatFirstCycle",
+      "video_url": "https://archive.org/download/CosmosLaundromatFirstCycle/Cosmos%20Laundromat%20-%20First%20Cycle%20%281080p%29.mp4",
+      "poster_url": "https://archive.org/services/img/CosmosLaundromatFirstCycle",
+      "license": "CC BY 4.0",
+      "license_url": "https://creativecommons.org/licenses/by/4.0/",
+      "file": "Cosmos Laundromat - First Cycle (1080p).mp4",
+      "file_size": 220087570,
+      "full_duration_s": 730.62,
+      "recording_mode": "cue",
+      "roles": [
+        {
+          "role": "Голос 1",
+          "lines": [
+            {
+              "start_s": 0.0,
+              "end_s": 6.0,
+              "text": "I don’t know what you’re on about but I'm just a sheep minding its own business."
+            },
+            {
+              "start_s": 12.0,
+              "end_s": 15.0,
+              "text": "No. This is not... the way."
+            },
+            {
+              "start_s": 21.005,
+              "end_s": 23.005,
+              "text": "Yeah just give me one minute."
+            },
+            {
+              "start_s": 45.001,
+              "end_s": 49.003,
+              "text": "I knew it. I knew it."
+            },
+            {
+              "start_s": 55.0,
+              "end_s": 58.005,
+              "text": "All the lives you've ever wanted."
+            },
+            {
+              "start_s": 66.0,
+              "end_s": 70.0,
+              "text": "Variable spin speed, excellent tumble performance..."
+            },
+            {
+              "start_s": 81.0,
+              "end_s": 84.0,
+              "text": "Took me ages to tie that rope."
+            },
+            {
+              "start_s": 89.0,
+              "end_s": 91.0,
+              "text": "No more sheepy business."
+            },
+            {
+              "start_s": 96.007,
+              "end_s": 97.015,
+              "text": "How does this thing work?"
+            },
+            {
+              "start_s": 102.005,
+              "end_s": 103.01,
+              "text": "I just turned it on for you."
+            },
+            {
+              "start_s": 110.0,
+              "end_s": 113.0,
+              "text": "We will pick you up. Don't worry, just stay here."
+            },
+            {
+              "start_s": 118.0,
+              "end_s": 120.0,
+              "text": "That's it?"
+            }
+          ]
+        },
+        {
+          "role": "Голос 2",
+          "lines": [
+            {
+              "start_s": 6.0,
+              "end_s": 8.006,
+              "text": "And I suggest you do the same."
+            },
+            {
+              "start_s": 15.0,
+              "end_s": 18.005,
+              "text": "Just give me one minute of your precious time."
+            },
+            {
+              "start_s": 23.005,
+              "end_s": 26.005,
+              "text": "You would have one more minute, wouldn't you?"
+            },
+            {
+              "start_s": 49.003,
+              "end_s": 51.01,
+              "text": "You will not regret this."
+            },
+            {
+              "start_s": 58.005,
+              "end_s": 61.007,
+              "text": "All you’ve been missing."
+            },
+            {
+              "start_s": 70.0,
+              "end_s": 74.0,
+              "text": "...in one... handy... device. Squeaky clean."
+            },
+            {
+              "start_s": 85.0,
+              "end_s": 87.0,
+              "text": "With my fucking hooves."
+            },
+            {
+              "start_s": 92.0,
+              "end_s": 94.005,
+              "text": "Ho! Time flies."
+            },
+            {
+              "start_s": 98.005,
+              "end_s": 100.01,
+              "text": "I mean, how do I make it work?"
+            },
+            {
+              "start_s": 106.0,
+              "end_s": 107.0,
+              "text": "When can I go?"
+            },
+            {
+              "start_s": 113.0,
+              "end_s": 115.0,
+              "text": "In this exact place."
+            }
+          ]
+        },
+        {
+          "role": "Голос 3",
+          "lines": [
+            {
+              "start_s": 8.006,
+              "end_s": 11.01,
+              "text": "No. No no no, Franck. Wait wait wait."
+            },
+            {
+              "start_s": 18.005,
+              "end_s": 21.005,
+              "text": "Precious time? Hehehe."
+            },
+            {
+              "start_s": 28.0,
+              "end_s": 31.0,
+              "text": "Okay half. Half a minute."
+            },
+            {
+              "start_s": 52.0,
+              "end_s": 55.0,
+              "text": "The adventures you will have."
+            },
+            {
+              "start_s": 61.007,
+              "end_s": 65.01,
+              "text": "Here. This is... the best product we have... in store."
+            },
+            {
+              "start_s": 77.0,
+              "end_s": 81.0,
+              "text": "Well this... this better be good."
+            },
+            {
+              "start_s": 87.0,
+              "end_s": 89.0,
+              "text": "No more need for hooves."
+            },
+            {
+              "start_s": 94.005,
+              "end_s": 96.007,
+              "text": "Wait wait wait wait wait wait."
+            },
+            {
+              "start_s": 101.0,
+              "end_s": 102.005,
+              "text": "No you don't."
+            },
+            {
+              "start_s": 109.0,
+              "end_s": 110.0,
+              "text": "Where can I go?"
+            },
+            {
+              "start_s": 115.0,
+              "end_s": 117.0,
+              "text": "Don't move. Just wait."
+            }
+          ]
+        }
+      ],
+      "subtitle_file": "CosmosLaundromat-FirstCycle1080p.en.srt",
+      "subtitle_url": "https://archive.org/download/CosmosLaundromatFirstCycle/CosmosLaundromat-FirstCycle1080p.en.srt"
+    },
+    {
+      "id": "modern-lights-camera-action-text-1",
+      "category": "modern",
+      "title": "Свет! Камера! Мотор! Киномания · Сцена 1",
+      "original_title": "Lights, Camera, Action! — Scene 1",
+      "year": 2024,
+      "country": "США",
+      "director": "Alderson Productions",
+      "language": "en",
+      "description": "Сценарная сцена из современной комедии о съёмках фильма: 3 роли, английский текст реплик с таймкодами и пауза во время записи. CC BY-SA 4.0.",
+      "start_s": 900.0,
+      "end_s": 1020.0,
+      "provider": "Internet Archive",
+      "item_id": "aldersonproductions-lightscameraaction",
+      "source_url": "https://archive.org/details/aldersonproductions-lightscameraaction",
+      "video_url": "https://archive.org/download/aldersonproductions-lightscameraaction/LC_Feature_FullVersion.ia.mp4",
+      "poster_url": "https://archive.org/services/img/aldersonproductions-lightscameraaction",
+      "license": "CC BY-SA 4.0",
+      "license_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+      "file": "LC_Feature_FullVersion.ia.mp4",
+      "file_size": 182133665,
+      "full_duration_s": 1765.14,
+      "recording_mode": "cue",
+      "roles": [
+        {
+          "role": "Голос 1",
+          "lines": [
+            {
+              "start_s": 0.5,
+              "end_s": 3.13,
+              "text": "He--She's not supposed to do that!"
+            },
+            {
+              "start_s": 11.91,
+              "end_s": 14.0,
+              "text": "Bill's character is somehow not dead?"
+            },
+            {
+              "start_s": 20.31,
+              "end_s": 23.5,
+              "text": "Hey, guys. What's up?"
+            },
+            {
+              "start_s": 28.99,
+              "end_s": 33.3,
+              "text": "Not really. If anything, that poor soul must've overdosed or something."
+            },
+            {
+              "start_s": 38.03,
+              "end_s": 41.54,
+              "text": "Well, would you maybe want to show us some impressive gymnastics skills or something?"
+            },
+            {
+              "start_s": 48.2,
+              "end_s": 50.31,
+              "text": "Well, that was like in elementary school years--"
+            },
+            {
+              "start_s": 55.462,
+              "end_s": 57.65,
+              "text": "random stuff while chaos happens around them."
+            },
+            {
+              "start_s": 62.96,
+              "end_s": 64.76,
+              "text": "Mom, I told you not to call me--"
+            },
+            {
+              "start_s": 71.35,
+              "end_s": 75.1,
+              "text": "Oh! Oh, look at that! They seem to be moving a little bit."
+            },
+            {
+              "start_s": 80.71,
+              "end_s": 83.5,
+              "text": "Hey hey hey, cut the chit-chat, will you? My favourite part's coming up."
+            },
+            {
+              "start_s": 89.52,
+              "end_s": 90.52,
+              "text": "Cut!"
+            },
+            {
+              "start_s": 94.89,
+              "end_s": 97.89,
+              "text": "thanks to the real super power of teamwork!"
+            },
+            {
+              "start_s": 102.0,
+              "end_s": 105.77,
+              "text": "You guys are gonna die today!"
+            },
+            {
+              "start_s": 112.91,
+              "end_s": 115.28,
+              "text": "Not to worry, I've got this one covered."
+            }
+          ]
+        },
+        {
+          "role": "Голос 2",
+          "lines": [
+            {
+              "start_s": 4.13,
+              "end_s": 5.63,
+              "text": "Boo!"
+            },
+            {
+              "start_s": 14.0,
+              "end_s": 16.35,
+              "text": "How did we miss that completely obvious plothole?"
+            },
+            {
+              "start_s": 23.5,
+              "end_s": 25.5,
+              "text": "Nothing much."
+            },
+            {
+              "start_s": 33.3,
+              "end_s": 34.6,
+              "text": "Is that so?"
+            },
+            {
+              "start_s": 41.54,
+              "end_s": 46.3,
+              "text": "I don't--I don't recall doing gymnastics much last I checked, but if I ha--"
+            },
+            {
+              "start_s": 50.31,
+              "end_s": 53.25,
+              "text": "This plot absolutely makes no sense!"
+            },
+            {
+              "start_s": 57.65,
+              "end_s": 59.944,
+              "text": "No even--No even--Look--Like, look there and"
+            },
+            {
+              "start_s": 64.76,
+              "end_s": 68.1,
+              "text": "You'd expect a motion picture to have a bit more \"motion\" in it."
+            },
+            {
+              "start_s": 75.1,
+              "end_s": 78.04,
+              "text": "Oh no, Abby. It just looks like they're moving, but they're still standing still."
+            },
+            {
+              "start_s": 83.5,
+              "end_s": 84.61,
+              "text": "Ooh!"
+            },
+            {
+              "start_s": 90.9,
+              "end_s": 92.89,
+              "text": "- Oh, no! - Invaders!"
+            },
+            {
+              "start_s": 97.89,
+              "end_s": 99.7,
+              "text": "Activating laser gun attack!"
+            },
+            {
+              "start_s": 105.77,
+              "end_s": 108.87,
+              "text": "Woo-woo-woo-woo-woo!"
+            },
+            {
+              "start_s": 116.71,
+              "end_s": 118.71,
+              "text": "Wanya!"
+            }
+          ]
+        },
+        {
+          "role": "Голос 3",
+          "lines": [
+            {
+              "start_s": 8.57,
+              "end_s": 11.44,
+              "text": "Look out, you're gonna crash! Ah!"
+            },
+            {
+              "start_s": 16.35,
+              "end_s": 19.0,
+              "text": "Um, I dunno. But it's very distracting."
+            },
+            {
+              "start_s": 25.5,
+              "end_s": 28.99,
+              "text": "Have you seen other dead bodies like this lying around anywhere else?"
+            },
+            {
+              "start_s": 34.6,
+              "end_s": 38.03,
+              "text": "Yeah. Nothing really interesting is going on here, at least for the three of us."
+            },
+            {
+              "start_s": 46.3,
+              "end_s": 48.2,
+              "text": "Have you at least done claymation?"
+            },
+            {
+              "start_s": 53.25,
+              "end_s": 55.438,
+              "text": "First a dead body and now they're talking about"
+            },
+            {
+              "start_s": 59.968,
+              "end_s": 62.96,
+              "text": "they're--they're just talking about absolutely nothing!"
+            },
+            {
+              "start_s": 68.1,
+              "end_s": 70.56,
+              "text": "The only thing moving is their lips."
+            },
+            {
+              "start_s": 78.04,
+              "end_s": 80.71,
+              "text": "Well, this whole production is rather second-rate."
+            },
+            {
+              "start_s": 85.6,
+              "end_s": 89.52,
+              "text": "Surpass New Jersey chicken three hugs."
+            },
+            {
+              "start_s": 92.89,
+              "end_s": 94.89,
+              "text": "Come on, girls! We can take 'em,"
+            },
+            {
+              "start_s": 99.7,
+              "end_s": 102.0,
+              "text": "Pew-pew-pew! Pew-pew-pew-pew-pew!"
+            },
+            {
+              "start_s": 108.87,
+              "end_s": 110.87,
+              "text": "Action!"
+            }
+          ]
+        }
+      ],
+      "subtitle_file": "LC_Feature_FullVersion_EAL.srt",
+      "subtitle_url": "https://archive.org/download/aldersonproductions-lightscameraaction/LC_Feature_FullVersion_EAL.srt"
+    },
+    {
+      "id": "modern-lights-camera-action-text-2",
+      "category": "modern",
+      "title": "Свет! Камера! Мотор! Киномания · Сцена 2",
+      "original_title": "Lights, Camera, Action! — Scene 2",
+      "year": 2024,
+      "country": "США",
+      "director": "Alderson Productions",
+      "language": "en",
+      "description": "Вторая сценарная сцена из комедии 2024 года: 3 роли, английский текст реплик с таймкодами и пауза во время записи. CC BY-SA 4.0.",
+      "start_s": 1620.0,
+      "end_s": 1740.0,
+      "provider": "Internet Archive",
+      "item_id": "aldersonproductions-lightscameraaction",
+      "source_url": "https://archive.org/details/aldersonproductions-lightscameraaction",
+      "video_url": "https://archive.org/download/aldersonproductions-lightscameraaction/LC_Feature_FullVersion.ia.mp4",
+      "poster_url": "https://archive.org/services/img/aldersonproductions-lightscameraaction",
+      "license": "CC BY-SA 4.0",
+      "license_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+      "file": "LC_Feature_FullVersion.ia.mp4",
+      "file_size": 182133665,
+      "full_duration_s": 1765.14,
+      "recording_mode": "cue",
+      "roles": [
+        {
+          "role": "Голос 1",
+          "lines": [
+            {
+              "start_s": 1.5,
+              "end_s": 6.5,
+              "text": "- Reset. No? And...action! - Reset. Let's reset."
+            },
+            {
+              "start_s": 15.4,
+              "end_s": 17.96,
+              "text": "You're sup--You have a line there, Suki!"
+            },
+            {
+              "start_s": 23.2,
+              "end_s": 24.2,
+              "text": "Action!"
+            },
+            {
+              "start_s": 40.25,
+              "end_s": 42.25,
+              "text": "Pull for hammer."
+            },
+            {
+              "start_s": 52.0,
+              "end_s": 53.5,
+              "text": "OK, take 5."
+            },
+            {
+              "start_s": 61.0,
+              "end_s": 63.0,
+              "text": "I can't hold much longer! It's too heavy!"
+            },
+            {
+              "start_s": 68.21,
+              "end_s": 69.68,
+              "text": "Take 2."
+            },
+            {
+              "start_s": 72.75,
+              "end_s": 75.62,
+              "text": "Those are the hooligans that stole my video camera"
+            },
+            {
+              "start_s": 81.2,
+              "end_s": 83.2,
+              "text": "- Yep! - 2-6, take 1."
+            },
+            {
+              "start_s": 90.47,
+              "end_s": 92.24,
+              "text": "I forgot my first line, thank you."
+            },
+            {
+              "start_s": 96.8,
+              "end_s": 99.188,
+              "text": "No-no-no-no-no! That's my line! Her lines are highlighted."
+            },
+            {
+              "start_s": 102.0,
+              "end_s": 103.275,
+              "text": "You see, her first line is: \"It's just that me and a"
+            },
+            {
+              "start_s": 106.45,
+              "end_s": 108.52,
+              "text": "- If you're gonna be a jerk. - I'm not being a jerk!"
+            },
+            {
+              "start_s": 115.3,
+              "end_s": 116.63,
+              "text": "- You ready to go? - Yeah."
+            }
+          ]
+        },
+        {
+          "role": "Голос 2",
+          "lines": [
+            {
+              "start_s": 11.4,
+              "end_s": 13.4,
+              "text": "And...action!"
+            },
+            {
+              "start_s": 17.96,
+              "end_s": 20.2,
+              "text": "Let's go, let's go!"
+            },
+            {
+              "start_s": 25.0,
+              "end_s": 26.0,
+              "text": "We're rolling!"
+            },
+            {
+              "start_s": 44.0,
+              "end_s": 46.0,
+              "text": "Pull for truck."
+            },
+            {
+              "start_s": 53.5,
+              "end_s": 56.17,
+              "text": "Annnnnnd...action!"
+            },
+            {
+              "start_s": 63.0,
+              "end_s": 65.0,
+              "text": "I can't work in these conditions!"
+            },
+            {
+              "start_s": 69.68,
+              "end_s": 71.49,
+              "text": "Whoa, we're in-sync! Action!"
+            },
+            {
+              "start_s": 75.62,
+              "end_s": 79.62,
+              "text": "and made the worst movie of all time."
+            },
+            {
+              "start_s": 85.0,
+              "end_s": 86.0,
+              "text": "Action! Alright."
+            },
+            {
+              "start_s": 92.24,
+              "end_s": 95.08,
+              "text": "- It is... Give her the line. - What is my first line?"
+            },
+            {
+              "start_s": 99.212,
+              "end_s": 100.0,
+              "text": "OK."
+            },
+            {
+              "start_s": 103.299,
+              "end_s": 104.7,
+              "text": "few close friends of ours just wanted to make a movie.\""
+            },
+            {
+              "start_s": 108.52,
+              "end_s": 110.52,
+              "text": "- I'm just being honest. - Just read her the line!"
+            },
+            {
+              "start_s": 116.63,
+              "end_s": 119.9,
+              "text": "Starting from Abby. 1-3, take 2."
+            }
+          ]
+        },
+        {
+          "role": "Голос 3",
+          "lines": [
+            {
+              "start_s": 13.4,
+              "end_s": 15.4,
+              "text": "Hold on. What? Sorry!"
+            },
+            {
+              "start_s": 20.2,
+              "end_s": 23.2,
+              "text": "- Take 4. - Scene 3-7, take 4."
+            },
+            {
+              "start_s": 37.25,
+              "end_s": 39.25,
+              "text": "Pull for truck."
+            },
+            {
+              "start_s": 49.5,
+              "end_s": 51.5,
+              "text": "Pull for hammer."
+            },
+            {
+              "start_s": 59.54,
+              "end_s": 61.0,
+              "text": "Pull for hammer."
+            },
+            {
+              "start_s": 65.5,
+              "end_s": 68.21,
+              "text": "- Cool. We're good to go then! - Scene 4-5c."
+            },
+            {
+              "start_s": 71.49,
+              "end_s": 72.75,
+              "text": "Those are the ones!"
+            },
+            {
+              "start_s": 79.67,
+              "end_s": 81.2,
+              "text": "- We're rolling! - You're rolling?"
+            },
+            {
+              "start_s": 87.0,
+              "end_s": 90.47,
+              "text": "With all due respect, miss, why the late-night call?"
+            },
+            {
+              "start_s": 95.08,
+              "end_s": 96.8,
+              "text": "- Is that so? What gave you--"
+            },
+            {
+              "start_s": 100.0,
+              "end_s": 102.0,
+              "text": "- Yes. So, what's her first line? - \"It's just that me\"--"
+            },
+            {
+              "start_s": 104.7,
+              "end_s": 106.45,
+              "text": "- OK. I'll just start from there. - Here. Give me that!"
+            },
+            {
+              "start_s": 113.83,
+              "end_s": 115.3,
+              "text": "Alright, we're gonna restart. We're gonna do--"
+            }
+          ]
+        }
+      ],
+      "subtitle_file": "LC_Feature_FullVersion_EAL.srt",
+      "subtitle_url": "https://archive.org/download/aldersonproductions-lightscameraaction/LC_Feature_FullVersion_EAL.srt"
     },
     {
       "id": "comedy-his-girl-friday",
@@ -343,7 +2748,8 @@
       "license_url": "https://creativecommons.org/licenses/publicdomain/",
       "file": "his_girl_friday.mp4",
       "file_size": 575274912,
-      "full_duration_s": 5504.57
+      "full_duration_s": 5504.57,
+      "recording_mode": "classic"
     },
     {
       "id": "comedy-the-general",
@@ -366,7 +2772,8 @@
       "license_url": "https://creativecommons.org/licenses/publicdomain/",
       "file": "The_General.mp4",
       "file_size": 412400222,
-      "full_duration_s": 4723.85
+      "full_duration_s": 4723.85,
+      "recording_mode": "classic"
     },
     {
       "id": "comedy-sherlock-jr",
@@ -389,7 +2796,8 @@
       "license_url": "https://creativecommons.org/publicdomain/mark/1.0/",
       "file": "Sherlock Jr. - Buster Keaton (1924) HD [720p].mp4",
       "file_size": 354283591,
-      "full_duration_s": 2673.85
+      "full_duration_s": 2673.85,
+      "recording_mode": "classic"
     },
     {
       "id": "comedy-safety-last",
@@ -412,7 +2820,8 @@
       "license_url": "https://creativecommons.org/publicdomain/mark/1.0/",
       "file": "Safety Last! Final.mp4",
       "file_size": 450550280,
-      "full_duration_s": 4432.69
+      "full_duration_s": 4432.69,
+      "recording_mode": "classic"
     },
     {
       "id": "comedy-meet-john-doe",
@@ -435,7 +2844,8 @@
       "license_url": "https://creativecommons.org/licenses/publicdomain/",
       "file": "meet_john_doe.mp4",
       "file_size": 769066604,
-      "full_duration_s": 7371.24
+      "full_duration_s": 7371.24,
+      "recording_mode": "classic"
     },
     {
       "id": "comedy-my-favorite-brunette",
@@ -458,7 +2868,8 @@
       "license_url": "https://creativecommons.org/licenses/publicdomain/",
       "file": "my_favorite_brunette.mp4",
       "file_size": 545071308,
-      "full_duration_s": 5212.49
+      "full_duration_s": 5212.49,
+      "recording_mode": "classic"
     },
     {
       "id": "comedy-mclintock",
@@ -481,7 +2892,8 @@
       "license_url": "https://creativecommons.org/licenses/publicdomain/",
       "file": "McLintock.mp4",
       "file_size": 1553674262,
-      "full_duration_s": 7607.22
+      "full_duration_s": 7607.22,
+      "recording_mode": "classic"
     },
     {
       "id": "comedy-front-page",
@@ -504,7 +2916,8 @@
       "license_url": "https://creativecommons.org/publicdomain/mark/1.0/",
       "file": "The Front Page (1931).ia.mp4",
       "file_size": 581984079,
-      "full_duration_s": 6068.48
+      "full_duration_s": 6068.48,
+      "recording_mode": "classic"
     },
     {
       "id": "comedy-africa-screams",
@@ -527,7 +2940,8 @@
       "license_url": "https://creativecommons.org/licenses/publicdomain/",
       "file": "Africa_Screams.mp4",
       "file_size": 492202154,
-      "full_duration_s": 4735.2
+      "full_duration_s": 4735.2,
+      "recording_mode": "classic"
     },
     {
       "id": "comedy-charade",
@@ -550,7 +2964,8 @@
       "license_url": "https://creativecommons.org/publicdomain/mark/1.0/",
       "file": "Charade_READY.mp4",
       "file_size": 424901742,
-      "full_duration_s": 6785.01
+      "full_duration_s": 6785.01,
+      "recording_mode": "classic"
     }
   ]
 }

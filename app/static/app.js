@@ -1147,7 +1147,11 @@
   }
 
   function cinemaCardHtml(scene, index) {
-    const label = `${scene.title}, ${scene.year}. ${scene.category_label}. Фрагмент ${formatDuration(scene.duration_s)}. Открыть видео с Internet Archive`;
+    const scripted = scene.recording_mode === 'cue' && Array.isArray(scene.roles);
+    const metaLine = scripted
+      ? `с текстом · ${scene.roles.length} ${plural(scene.roles.length, ['роль', 'роли', 'ролей'])} · ${scene.year}`
+      : `${scene.original_title} · ${scene.year}`;
+    const label = `${scene.title}, ${scene.year}. ${scene.category_label}. ${scripted ? 'Сценарная сцена с текстом.' : 'Фрагмент для импровизации.'} ${formatDuration(scene.duration_s)}. Открыть видео с Internet Archive`;
     return `<button type="button" class="scene-card cinema-card" data-action="cinema-play" data-cinema-id="${esc(scene.id)}" aria-label="${esc(label)}">
       <span class="scene-thumb">
         <span class="scene-thumb-img">
@@ -1158,7 +1162,7 @@
         <span class="scene-duration">${esc(formatDuration(scene.duration_s))}</span>
       </span>
       <span class="scene-title">${esc(scene.title)}</span>
-      <span class="scene-meta">${esc(scene.original_title)} · ${esc(scene.year)}</span>
+      <span class="scene-meta">${esc(metaLine)}</span>
       <span class="scene-extra">${esc(scene.country)} · ${esc(scene.director)}</span>
     </button>`;
   }
@@ -1261,6 +1265,12 @@
     }
     const inLobby = Boolean(ui.session && ui.state && ui.state.state === 'lobby');
     const canDub = !inLobby || isHost();
+    const scripted = scene.recording_mode === 'cue' && Array.isArray(scene.roles);
+    const rolesCount = scripted ? scene.roles.length : 3;
+    const linesCount = scripted ? scene.roles.reduce((sum, role) => sum + (Array.isArray(role.lines) ? role.lines.length : 0), 0) : 0;
+    const dubNote = scripted
+      ? `Сценарная сцена: ${rolesCount} ${plural(rolesCount, ['роль', 'роли', 'ролей'])}, ${linesCount} ${plural(linesCount, ['реплика', 'реплики', 'реплик'])}. Текст реплик на языке оригинала (${esc(cinemaLanguageLabel(scene))}); во время записи можно поставить паузу, чтобы прочитать или перевести. Сервер один раз подготовит видеофрагмент.`
+      : 'Можно озвучить этот фрагмент: 3 роли, ~2 минуты, свободная импровизация — реплики придумываете сами. Сервер один раз подготовит видеофрагмент для записи.';
     const dubLabel = inLobby ? (canDub ? 'Выбрать для дубляжа' : 'Сцену выбирает хост') : 'Озвучить фрагмент';
     openModal(`
       <div class="scene-preview-modal cinema-modal">
@@ -1272,7 +1282,7 @@
         <p class="card-lead">${esc(scene.description)}</p>
         <div class="scene-preview-meta"><span>${esc(cinemaLanguageLabel(scene))}</span><span>${esc(scene.license)}</span><span>${esc(formatTimecode(scene.start_s))}–${esc(formatTimecode(scene.end_s))}</span><span>${esc(formatDuration(scene.duration_s))}</span></div>
         <p class="scene-preview-credit">Фрагмент открытого фильма. Видео загружается напрямую с Internet Archive. · <a href="${esc(scene.source_url)}" target="_blank" rel="noopener noreferrer">Открыть фильм на Internet Archive</a></p>
-        <p class="cinema-dub-note">Можно озвучить этот фрагмент: 3 роли, ~2 минуты, свободная импровизация — реплики придумываете сами. Сервер один раз подготовит видеофрагмент для записи.</p>
+        <p class="cinema-dub-note">${dubNote}</p>
         <button type="button" class="feature-voice-btn cinema-dub-btn" data-action="cinema-dub" data-cinema-id="${esc(scene.id)}" ${canDub ? '' : 'disabled'}><span aria-hidden="true">🎙</span><span>${dubLabel}</span></button>
         <p class="cinema-dub-status" id="cinemaDubStatus" role="status" aria-live="polite"></p>
       </div>`, 'Кинотека');
@@ -1366,7 +1376,8 @@
       if (item.clip.is_new) list.push('new');
       return list;
     }
-    return ['improv', `genre:${item.scene.category}`];
+    const scripted = item.scene.recording_mode === 'cue';
+    return [scripted ? 'scripted' : 'improv', `genre:${item.scene.category}`];
   }
 
   function homeCategories() {
@@ -1374,11 +1385,11 @@
     const list = [{ id: 'all', label: 'Все сцены' }];
     if (items.some((item) => item.kind === 'local' && item.clip.is_new)) list.push({ id: 'new', label: 'Новинки' });
     if (items.some((item) => item.kind === 'cinema')) list.push({ id: 'improv', label: 'Импровизации' });
+    if (items.some((item) => item.kind === 'local' || (item.kind === 'cinema' && item.scene.recording_mode === 'cue'))) list.push({ id: 'scripted', label: 'С текстом' });
     const genres = ui.cinema && Array.isArray(ui.cinema.categories) ? ui.cinema.categories : [];
     for (const genre of genres) {
       if (items.some((item) => item.kind === 'cinema' && item.scene.category === genre.id)) list.push({ id: `genre:${genre.id}`, label: genre.label });
     }
-    if (items.some((item) => item.kind === 'local')) list.push({ id: 'scripted', label: 'Сценарии' });
     if (items.some((item) => item.kind === 'local' && item.clip.custom)) list.push({ id: 'custom', label: 'Мои видео' });
     return list;
   }
@@ -1427,7 +1438,8 @@
       if (item.clip.custom) return ['импровизация', 'моё видео'];
       return [clipIsFullScene(item.clip) ? 'полная сцена' : 'клип', item.clip.is_new ? 'новинка' : ''].filter(Boolean);
     }
-    return ['импровизация', item.scene.category_label, item.scene.year ? String(item.scene.year) : ''].filter(Boolean);
+    const scripted = item.scene.recording_mode === 'cue';
+    return [scripted ? 'с текстом' : 'импровизация', item.scene.category_label, item.scene.year ? String(item.scene.year) : ''].filter(Boolean);
   }
 
   function homeItemThumbHtml(item, index = 0) {
@@ -1454,10 +1466,17 @@
       };
     }
     const scene = item.scene;
+    const scripted = scene.recording_mode === 'cue';
+    const roleCount = scripted && Array.isArray(scene.roles) ? scene.roles.length : 3;
+    const lineCount = scripted && Array.isArray(scene.roles)
+      ? scene.roles.reduce((sum, role) => sum + (Array.isArray(role.lines) ? role.lines.length : 0), 0)
+      : 1;
     return {
-      roles: 3,
-      lines: 1,
-      text: `3 роли · импровизация · ${formatDuration(scene.duration_s)}`,
+      roles: roleCount,
+      lines: lineCount,
+      text: scripted
+        ? `${roleCount} ${plural(roleCount, ['роль', 'роли', 'ролей'])} · ${lineCount} ${plural(lineCount, ['реплика', 'реплики', 'реплик'])} · ${formatDuration(scene.duration_s)}`
+        : `3 роли · импровизация · ${formatDuration(scene.duration_s)}`,
       extra: `${scene.original_title || ''}${scene.year ? ` · ${scene.year}` : ''}`,
       description: scene.description || '',
     };
@@ -2758,6 +2777,7 @@
               <strong id="voiceEffectLabel">Обычный</strong>
               <span class="voice-effect-chevron" aria-hidden="true">⌄</span>
             </button>
+            <button type="button" class="cue-pause-btn" data-action="cue-pause" id="cuePauseBtn" hidden><span aria-hidden="true">⏸</span><span id="cuePauseLabel">Пауза</span></button>
           </div>
           <div class="cue-controls">
             <button type="button" class="cue-ctl" data-action="cue-prev" id="cuePrevBtn"><span class="cue-ctl-icon" aria-hidden="true">⏮</span><span>Назад</span></button>
@@ -2906,7 +2926,7 @@
 
   function cueTakeElapsed(take) {
     const video = document.getElementById('recordVideo');
-    if (take.videoFailed || !video) return Math.max(0, (performance.now() - take.startedPerf) / 1000);
+    if (take.videoFailed || !video) return takeWallElapsed(take);
     return video.currentTime || 0;
   }
 
@@ -2946,6 +2966,9 @@
       wakeLock: null,
       startedPerf: 0,
       videoFailed: false,
+      paused: false,
+      pausedAt: 0,
+      pausedMs: 0,
     };
     ui.record.cueTake = take;
     patchCueStudio();
@@ -3029,6 +3052,9 @@
     take.phase = 'recording';
     take.startedPerf = performance.now();
     take.videoFailed = false;
+    take.paused = false;
+    take.pausedAt = 0;
+    take.pausedMs = 0;
     video.muted = true;
     try { video.pause(); } catch (_) { /* игнорируем */ }
     try { video.currentTime = 0; } catch (_) { /* игнорируем */ }
@@ -3055,12 +3081,13 @@
 
   function runCueTick(take) {
     if (!take || take.cancelled || take.phase !== 'recording' || ui.record.cueTake !== take) return;
+    if (take.paused) return;
     const role = roleById(take.roleId);
     const line = role ? cueLines(role)[take.cueIndex] : null;
     if (!line) { stopCueTake(take); return; }
     const duration = Math.max(0.2, Number(line.clip_duration_s) || 0);
     const time = cueTakeElapsed(take);
-    const wallElapsed = (performance.now() - take.startedPerf) / 1000;
+    const wallElapsed = takeWallElapsed(take);
     updateCueWaveProgress(time / duration);
     if (time >= duration - 0.02 || wallElapsed >= duration + 0.25) {
       stopCueTake(take);
@@ -3071,6 +3098,7 @@
 
   function stopCueTake(take) {
     if (!take || take.cancelled || take.phase !== 'recording') return;
+    take.paused = false;
     take.phase = 'stopping';
     releaseWakeLock(take);
     window.clearTimeout(take.fallbackTimer);
@@ -3082,6 +3110,9 @@
     if (ui.view === 'recording') patchCueStudio();
     const recorder = take.recorder;
     if (recorder && recorder.state !== 'inactive') {
+      if (recorder.state === 'paused' && typeof recorder.resume === 'function') {
+        try { recorder.resume(); } catch (_) { /* попробуем остановить как есть */ }
+      }
       try { recorder.stop(); } catch (_) { finalizeCueTake(take); }
     } else {
       finalizeCueTake(take);
@@ -3200,6 +3231,8 @@
     const takeBtn = document.getElementById('cueTakeBtn');
     const effectBtn = document.getElementById('voiceEffectBtn');
     const effectLabel = document.getElementById('voiceEffectLabel');
+    const pauseBtn = document.getElementById('cuePauseBtn');
+    const pauseLabel = document.getElementById('cuePauseLabel');
     const overlay = document.getElementById('countdownOverlay');
     const badge = document.getElementById('recordBadge');
     const video = document.getElementById('recordVideo');
@@ -3214,8 +3247,13 @@
         status = `отсчёт ${take.countdown}…`;
         hint = 'Приготовься: запись начнётся после отсчёта 3–2–1. Кнопка «Стоп» отменит запись.';
       } else if (take.phase === 'recording') {
-        status = 'идёт запись';
-        hint = 'Говори! Нажми «Стоп», чтобы остановиться и переписать реплику, или запись остановится сама в конце куска.';
+        if (take.paused) {
+          status = 'пауза';
+          hint = 'Пауза. Можно прочитать или перевести текст, затем нажми «Продолжить» или «Стоп».';
+        } else {
+          status = 'идёт запись';
+          hint = 'Говори! Нажми «Пауза», чтобы прочитать или перевести текст, или «Стоп», чтобы остановиться и переписать.';
+        }
       } else if (take.phase === 'stopping') {
         status = 'обрабатываем…';
         hint = 'Секунду, собираем дубль.';
@@ -3283,7 +3321,22 @@
       if (label) label.textContent = stopMode ? 'Стоп' : 'Запись';
       recBtn.setAttribute('aria-label', stopMode ? 'Остановить запись' : 'Записать реплику');
     }
-    if (badge) badge.hidden = !(take && (take.phase === 'recording' || take.phase === 'stopping'));
+    if (pauseBtn) {
+      const showPause = Boolean(take && take.phase === 'recording');
+      pauseBtn.hidden = !showPause;
+      pauseBtn.disabled = !showPause;
+      pauseBtn.classList.toggle('is-paused', Boolean(take && take.paused));
+      if (pauseLabel) pauseLabel.textContent = take && take.paused ? 'Продолжить' : 'Пауза';
+      pauseBtn.setAttribute('aria-label', take && take.paused ? 'Продолжить запись' : 'Поставить запись на паузу');
+      const pauseIcon = pauseBtn.querySelector('span[aria-hidden]');
+      if (pauseIcon) pauseIcon.textContent = take && take.paused ? '▶' : '⏸';
+    }
+    if (badge) {
+      badge.hidden = !(take && (take.phase === 'recording' || take.phase === 'stopping'));
+      if (take && take.phase === 'recording') {
+        badge.innerHTML = take.paused ? '<i aria-hidden="true"></i> Пауза' : '<i aria-hidden="true"></i> Идёт запись';
+      }
+    }
     if (overlay) {
       if (take && take.phase === 'countdown') {
         setCountdownVisual(take.countdown);
@@ -3391,6 +3444,72 @@
       if (ui.view === 'recording') patchCueStudio();
       toast('Запись отменена. Можно записать реплику заново.', 'info', 2600);
     }
+  }
+
+  function pauseCueTake(take) {
+    if (!take || take.phase !== 'recording' || take.paused) return;
+    const recorder = take.recorder;
+    if (!takeSupportsPause(take) || !recorder || recorder.state !== 'recording') {
+      toast('Пауза записи не поддерживается этим браузером. Попробуй Chrome, Edge или Firefox.', 'error', 4200);
+      return;
+    }
+    try {
+      recorder.pause();
+    } catch (_) {
+      toast('Не удалось поставить запись на паузу. Попробуй ещё раз.', 'error', 3200);
+      return;
+    }
+    take.paused = true;
+    take.pausedAt = performance.now();
+    releaseWakeLock(take);
+    window.clearTimeout(take.fallbackTimer);
+    take.fallbackTimer = 0;
+    if (take.rafId) window.cancelAnimationFrame(take.rafId);
+    take.rafId = 0;
+    const video = document.getElementById('recordVideo');
+    if (video) { try { video.pause(); } catch (_) { /* игнорируем */ } }
+    if (ui.view === 'recording') patchCueStudio();
+    toast('Пауза. Можно прочитать или перевести текст, затем нажми «Продолжить».', 'info', 2600);
+  }
+
+  function resumeCueTake(take) {
+    if (!take || take.phase !== 'recording' || !take.paused) return;
+    const recorder = take.recorder;
+    if (recorder && typeof recorder.resume === 'function') {
+      try {
+        recorder.resume();
+      } catch (_) {
+        toast('Не удалось продолжить запись. Попробуй ещё раз.', 'error', 3200);
+        return;
+      }
+    }
+    take.paused = false;
+    take.pausedMs = (take.pausedMs || 0) + (performance.now() - (take.pausedAt || performance.now()));
+    take.pausedAt = 0;
+    const video = document.getElementById('recordVideo');
+    if (video) {
+      try {
+        const attempt = video.play();
+        if (attempt && typeof attempt.catch === 'function') attempt.catch(() => { take.videoFailed = true; });
+      } catch (_) { take.videoFailed = true; }
+    }
+    const role = roleById(take.roleId);
+    const line = role ? cueLines(role)[take.cueIndex] : null;
+    const duration = Math.max(0.2, Number(line && line.clip_duration_s) || 0);
+    const elapsed = cueTakeElapsed(take);
+    const remaining = Math.max(0.05, duration - elapsed);
+    window.clearTimeout(take.fallbackTimer);
+    take.fallbackTimer = window.setTimeout(() => stopCueTake(take), (remaining + 0.35) * 1000);
+    requestWakeLock(take);
+    if (ui.view === 'recording') patchCueStudio();
+    runCueTick(take);
+  }
+
+  function actionCuePause() {
+    const take = ui.record.cueTake;
+    if (!take || take.phase !== 'recording') return;
+    if (take.paused) resumeCueTake(take);
+    else pauseCueTake(take);
   }
 
   function actionCueRetryUpload() {
@@ -3717,6 +3836,18 @@
     return String(mime || 'audio/webm').split(';')[0].trim().toLowerCase() || 'audio/webm';
   }
 
+  function takeSupportsPause(take) {
+    const recorder = take && take.recorder;
+    return Boolean(recorder && typeof recorder.pause === 'function' && typeof recorder.resume === 'function');
+  }
+
+  function takeWallElapsed(take) {
+    if (!take || !take.startedPerf) return 0;
+    const now = performance.now();
+    const pausedExtra = take.paused && take.pausedAt ? (now - take.pausedAt) : 0;
+    return Math.max(0, ((now - take.startedPerf) - (take.pausedMs || 0) - pausedExtra) / 1000);
+  }
+
   function uploadFilename(mime) {
     const base = baseMime(mime);
     if (base.includes('ogg')) return 'take.ogg';
@@ -3733,7 +3864,7 @@
 
   function recordElapsed(take) {
     const video = document.getElementById('recordVideo');
-    if (take.videoFailed || !video) return Math.max(0, (performance.now() - take.startedPerf) / 1000);
+    if (take.videoFailed || !video) return takeWallElapsed(take);
     return video.currentTime || 0;
   }
 
@@ -3810,8 +3941,12 @@
     } else if (take && take.phase === 'recording') {
       hint.hidden = true;
       badge.hidden = false;
-      if (take.playingStarted) {
+      if (take.paused) {
         overlay.hidden = true;
+        badge.innerHTML = '<i aria-hidden="true"></i> Пауза';
+      } else if (take.playingStarted) {
+        overlay.hidden = true;
+        badge.innerHTML = '<i aria-hidden="true"></i> Идёт запись';
       } else {
         setGoVisual();
       }
@@ -3819,6 +3954,7 @@
       hint.hidden = true;
       badge.hidden = false;
       overlay.hidden = true;
+      badge.innerHTML = '<i aria-hidden="true"></i> Идёт запись';
     } else if (take && ['preview', 'uploading', 'upload_error'].includes(take.phase)) {
       overlay.hidden = true;
       badge.hidden = true;
@@ -3995,9 +4131,13 @@
         <button type="button" class="btn btn-ghost btn-sm btn-block" data-action="record-cancel">Отменить</button>`;
     }
     if (take.phase === 'recording') {
+      const paused = Boolean(take.paused);
       return `
-        <button type="button" class="record-button is-recording record-stop-button" data-action="record-stop" data-role-id="${esc(role.id)}"><span class="record-stop-square" aria-hidden="true">■</span><span>Стоп и переписать</span></button>
-        <p class="record-tip">${reel ? 'Говори! Запись остановится сама в конце твоей нарезки.' : 'Говори! Запись остановится сама в конце роли.'} Нажми «Стоп», чтобы остановиться и переписать дубль.</p>`;
+        <div class="record-live-actions">
+          <button type="button" class="record-button is-recording record-stop-button" data-action="record-stop" data-role-id="${esc(role.id)}"><span class="record-stop-square" aria-hidden="true">■</span><span>Стоп</span></button>
+          <button type="button" class="btn ${paused ? 'btn-primary' : 'btn-secondary'} record-pause-btn ${paused ? 'is-paused' : ''}" data-action="record-pause" data-role-id="${esc(role.id)}"><span aria-hidden="true">${paused ? '▶' : '⏸'}</span><span>${paused ? 'Продолжить' : 'Пауза'}</span></button>
+        </div>
+        <p class="record-tip">${paused ? 'Пауза. Видео и голос остановлены — можно прочитать или перевести текст. Нажми «Продолжить» или «Стоп».' : `${reel ? 'Говори! Запись остановится сама в конце твоей нарезки.' : 'Говори! Запись остановится сама в конце роли.'} Нажми «Пауза», чтобы прочитать текст, или «Стоп», чтобы остановиться и переписать.`}</p>`;
     }
     if (take.phase === 'stopping') {
       return `
@@ -4358,6 +4498,9 @@
       wakeLock: null,
       startedPerf: 0,
       videoFailed: false,
+      paused: false,
+      pausedAt: 0,
+      pausedMs: 0,
       playingStarted: false,
       started: false,
     };
@@ -4455,6 +4598,9 @@
     take.startedPerf = performance.now();
     take.started = true;
     take.videoFailed = false;
+    take.paused = false;
+    take.pausedAt = 0;
+    take.pausedMs = 0;
     take.playingStarted = false;
     video.muted = true;
     try { video.currentTime = 0; } catch (_) { /* игнорируем */ }
@@ -4492,6 +4638,7 @@
 
   function runRecordTick(take) {
     if (!take || take.cancelled || take.phase !== 'recording') return;
+    if (take.paused) return;
     if (ui.record.takes.get(take.roleId) !== take) return;
     const role = roleById(take.roleId);
     if (!role) { stopTake(take); return; }
@@ -4509,6 +4656,7 @@
 
   function stopTake(take) {
     if (!take || take.cancelled || take.phase !== 'recording') return;
+    take.paused = false;
     take.phase = 'stopping';
     releaseWakeLock(take);
     window.clearTimeout(take.fallbackTimer);
@@ -4526,6 +4674,9 @@
     if (ui.view === 'recording') patchRecordingView();
     const recorder = take.recorder;
     if (recorder && recorder.state !== 'inactive') {
+      if (recorder.state === 'paused' && typeof recorder.resume === 'function') {
+        try { recorder.resume(); } catch (_) { /* попробуем остановить как есть */ }
+      }
       try { recorder.stop(); } catch (_) { finalizeTake(take); }
     } else {
       finalizeTake(take);
@@ -4592,6 +4743,78 @@
   function actionRecordStop() {
     const take = currentTake();
     if (take && take.phase === 'recording') stopTake(take);
+  }
+
+  function pauseClassicTake(take) {
+    if (!take || take.phase !== 'recording' || take.paused) return;
+    const recorder = take.recorder;
+    if (!takeSupportsPause(take) || !recorder || recorder.state !== 'recording') {
+      toast('Пауза записи не поддерживается этим браузером. Попробуй Chrome, Edge или Firefox.', 'error', 4200);
+      return;
+    }
+    try {
+      recorder.pause();
+    } catch (_) {
+      toast('Не удалось поставить запись на паузу. Попробуй ещё раз.', 'error', 3200);
+      return;
+    }
+    take.paused = true;
+    take.pausedAt = performance.now();
+    releaseWakeLock(take);
+    window.clearTimeout(take.fallbackTimer);
+    window.clearTimeout(take.goTimer);
+    take.fallbackTimer = 0;
+    take.goTimer = 0;
+    if (take.rafId) window.cancelAnimationFrame(take.rafId);
+    take.rafId = 0;
+    const video = document.getElementById('recordVideo');
+    if (video) { try { video.pause(); } catch (_) { /* игнорируем */ } }
+    ui.record.controlsKey = null;
+    ui.record.tabsKey = null;
+    if (ui.view === 'recording') patchRecordingView();
+    toast('Пауза. Можно прочитать или перевести текст, затем нажми «Продолжить».', 'info', 2600);
+  }
+
+  function resumeClassicTake(take) {
+    if (!take || take.phase !== 'recording' || !take.paused) return;
+    const recorder = take.recorder;
+    if (recorder && typeof recorder.resume === 'function') {
+      try {
+        recorder.resume();
+      } catch (_) {
+        toast('Не удалось продолжить запись. Попробуй ещё раз.', 'error', 3200);
+        return;
+      }
+    }
+    take.paused = false;
+    take.pausedMs = (take.pausedMs || 0) + (performance.now() - (take.pausedAt || performance.now()));
+    take.pausedAt = 0;
+    const role = roleById(take.roleId);
+    const video = document.getElementById('recordVideo');
+    if (video) {
+      try {
+        const attempt = video.play();
+        if (attempt && typeof attempt.catch === 'function') attempt.catch(() => { take.videoFailed = true; });
+      } catch (_) { take.videoFailed = true; }
+    }
+    if (!role) return;
+    const elapsed = recordElapsed(take);
+    const remaining = Math.max(0.05, recordDuration(role) - elapsed);
+    window.clearTimeout(take.fallbackTimer);
+    take.fallbackTimer = window.setTimeout(() => stopTake(take), (remaining + 0.35) * 1000);
+    requestWakeLock(take);
+    take.playingStarted = true;
+    ui.record.controlsKey = null;
+    ui.record.tabsKey = null;
+    if (ui.view === 'recording') patchRecordingView();
+    runRecordTick(take);
+  }
+
+  function actionRecordPause() {
+    const take = currentTake();
+    if (!take || take.phase !== 'recording') return;
+    if (take.paused) resumeClassicTake(take);
+    else pauseClassicTake(take);
   }
 
   function actionRecordAgain() {
@@ -5398,6 +5621,7 @@
       case 'cue-role': actionCueRole(element); break;
       case 'cue-record': actionCueRecord(); break;
       case 'cue-stop': actionCueStop(); break;
+      case 'cue-pause': actionCuePause(); break;
       case 'cue-retry-upload': actionCueRetryUpload(); break;
       case 'cue-play-video': actionCuePlayVideo(); break;
       case 'cue-play-take': actionCuePlayTake(); break;
@@ -5407,6 +5631,7 @@
         break;
       case 'record-cancel': actionRecordCancel(); break;
       case 'record-stop': actionRecordStop(); break;
+      case 'record-pause': actionRecordPause(); break;
       case 'record-again': actionRecordAgain(); break;
       case 'record-submit': uploadTake(element.dataset.roleId || ui.record.selectedRoleId); break;
       case 'preview-toggle': actionPreviewToggle(); break;

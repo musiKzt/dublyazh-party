@@ -154,7 +154,7 @@ def prepare_cinema_clip(settings: Settings, cinema: dict[str, Any], scene_id: st
                         "title": payload.get("title") or scene["title"],
                         "duration_s": float(payload.get("duration_s") or 0),
                         "roles": len(payload.get("roles") or []),
-                        "improv_only": True,
+                        "improv_only": bool(payload.get("improv_only")),
                         "already_ready": True,
                     }
             except (OSError, ValueError):
@@ -203,25 +203,59 @@ def prepare_cinema_clip(settings: Settings, cinema: dict[str, Any], scene_id: st
                     os.replace(temp_thumb, thumb_path)
                 except OSError:
                     pass
-            role_names = ROLE_SETS.get(str(scene.get("category") or ""), DEFAULT_ROLES)
-            roles = [
-                {"role": role_name, "start_s": 0.0, "end_s": duration, "text": "Импровизация"}
-                for role_name in role_names
-            ]
+            scripted_roles = scene.get("roles")
+            improv_only = not bool(scripted_roles)
+            if scripted_roles:
+                roles = []
+                for raw_role in scripted_roles:
+                    lines = []
+                    for line in raw_role.get("lines", []):
+                        line_start = max(0.0, min(float(line["start_s"]), max(0.0, duration - 0.1)))
+                        line_end = min(float(line["end_s"]), duration)
+                        if line_end <= line_start + 0.05:
+                            continue
+                        lines.append(
+                            {
+                                "start_s": round(line_start, 3),
+                                "end_s": round(line_end, 3),
+                                "text": str(line["text"]),
+                            }
+                        )
+                    if lines:
+                        roles.append({"role": str(raw_role["role"]), "lines": lines})
+                if len(roles) < 2:
+                    raise CinemaDubError(
+                        "В сценарной сцене не осталось реплик после подготовки фрагмента.",
+                        f"scripted roles lost: {scene_id}",
+                    )
+                recording_mode = "cue"
+                description = (
+                    f"Сценарная сцена «{scene['title']}» ({scene['year']}): {len(roles)} роли, "
+                    f"текст реплик на языке оригинала. Читай реплики и озвучивай их в свои окна; "
+                    "во время записи можно поставить паузу."
+                )
+            else:
+                role_names = ROLE_SETS.get(str(scene.get("category") or ""), DEFAULT_ROLES)
+                roles = [
+                    {"role": role_name, "start_s": 0.0, "end_s": duration, "text": "Импровизация"}
+                    for role_name in role_names
+                ]
+                recording_mode = "classic"
+                description = f"Свободный дубляж фрагмента «{scene['title']}» ({scene['year']}). Придумайте реплики сами: у каждого героя есть примерно две минуты, чтобы озвучить сцену своим голосом."
             payload = {
                 "id": clip_id,
                 "title": scene["title"],
-                "description": f"Свободный дубляж фрагмента «{scene['title']}» ({scene['year']}). Придумайте реплики сами: у каждого героя есть примерно две минуты, чтобы озвучить сцену своим голосом.",
+                "description": description,
                 "width": int(probe["width"]),
                 "height": int(probe["height"]),
                 "fps": int(probe.get("fps") or 24),
                 "duration_s": duration,
                 "has_audio": False,
                 "categories": ["Кинотека"],
-                "language": "ru",
-                "is_new": False,
-                "recording_mode": "classic",
-                "improv_only": True,
+                "language": str(scene.get("language") or "ru") if scripted_roles else "ru",
+                "is_new": bool(scripted_roles),
+                "recording_mode": recording_mode,
+                "improv_only": improv_only,
                 "native_canvas": True,
                 "source_cinema_id": scene_id,
                 "roles": roles,
@@ -242,7 +276,7 @@ def prepare_cinema_clip(settings: Settings, cinema: dict[str, Any], scene_id: st
                 "title": scene["title"],
                 "duration_s": duration,
                 "roles": len(roles),
-                "improv_only": True,
+                "improv_only": improv_only,
                 "already_ready": False,
             }
         finally:

@@ -5,6 +5,8 @@ from pathlib import Path
 from typing import Any
 from urllib.parse import quote, unquote, urlsplit
 
+from .clips import ClipCatalog
+
 CINEMA_PATH = Path(__file__).with_name("cinema.json")
 ALLOWED_PROVIDER_HOSTS = {"archive.org", "www.archive.org"}
 ALLOWED_LICENSE_PREFIXES = (
@@ -147,31 +149,71 @@ def load_cinema(path: Path | None = None) -> dict[str, Any]:
             raise CinemaCatalogError(f"сцена {scene_id!r}: некорректная полная длительность")
         if end_s > float(full_duration) + 0.05:
             raise CinemaCatalogError(f"сцена {scene_id!r}: фрагмент выходит за пределы фильма")
-        scenes.append(
-            {
-                "id": scene_id,
-                "category": category_id,
-                "category_label": category_labels[category_id],
-                "title": _text(scene, "title", limit=120),
-                "original_title": _text(scene, "original_title", limit=160),
-                "year": year,
-                "country": _text(scene, "country", limit=80),
-                "director": _text(scene, "director", limit=120),
-                "language": language,
-                "description": _text(scene, "description", limit=600),
-                "start_s": start_s,
-                "end_s": end_s,
-                "duration_s": round(end_s - start_s, 3),
-                "full_duration_s": round(float(full_duration), 2),
-                "provider": _text(scene, "provider", limit=80),
-                "item_id": item_id,
-                "source_url": source_url,
-                "video_url": video_url,
-                "poster_url": poster_url,
-                "license": license_label,
-                "license_url": license_url,
-            }
-        )
+        scene_payload: dict[str, Any] = {
+            "id": scene_id,
+            "category": category_id,
+            "category_label": category_labels[category_id],
+            "title": _text(scene, "title", limit=120),
+            "original_title": _text(scene, "original_title", limit=160),
+            "year": year,
+            "country": _text(scene, "country", limit=80),
+            "director": _text(scene, "director", limit=120),
+            "language": language,
+            "description": _text(scene, "description", limit=600),
+            "start_s": start_s,
+            "end_s": end_s,
+            "duration_s": round(end_s - start_s, 3),
+            "full_duration_s": round(float(full_duration), 2),
+            "provider": _text(scene, "provider", limit=80),
+            "item_id": item_id,
+            "source_url": source_url,
+            "video_url": video_url,
+            "poster_url": poster_url,
+            "license": license_label,
+            "license_url": license_url,
+        }
+        raw_roles = scene.get("roles")
+        if raw_roles is not None:
+            if not isinstance(raw_roles, list) or not 2 <= len(raw_roles) <= 6:
+                raise CinemaCatalogError(f"сцена {scene_id}: в сценарной сцене должно быть от 2 до 6 ролей")
+            clean_roles: list[dict[str, Any]] = []
+            duration = round(end_s - start_s, 3)
+            for role_index, role in enumerate(raw_roles):
+                if not isinstance(role, dict):
+                    raise CinemaCatalogError(f"сцена {scene_id}: роль №{role_index + 1} должна быть объектом")
+                role_name = role.get("role")
+                if not isinstance(role_name, str) or not role_name.strip():
+                    raise CinemaCatalogError(f"сцена {scene_id}: у роли №{role_index + 1} нет названия")
+                try:
+                    cues = ClipCatalog._normalize_cues(role, role_name.strip()[:60], duration)
+                except ValueError as exc:
+                    raise CinemaCatalogError(f"сцена {scene_id}: {exc}") from exc
+                clean_roles.append(
+                    {
+                        "role": role_name.strip()[:60],
+                        "lines": [
+                            {"start_s": cue["start_s"], "end_s": cue["end_s"], "text": cue["text"]}
+                            for cue in cues
+                        ],
+                    }
+                )
+            scene_payload["recording_mode"] = "cue"
+            scene_payload["roles"] = clean_roles
+            subtitle_file = scene.get("subtitle_file")
+            if isinstance(subtitle_file, str) and subtitle_file.strip():
+                scene_payload["subtitle_file"] = subtitle_file.strip()[:400]
+            subtitle_url = scene.get("subtitle_url")
+            if isinstance(subtitle_url, str) and subtitle_url.strip():
+                subtitle_parts = _archive_url(subtitle_url.strip(), field=f"{scene_id}.subtitle_url")
+                if subtitle_parts.scheme != "https" or subtitle_parts.hostname not in ALLOWED_PROVIDER_HOSTS:
+                    raise CinemaCatalogError(f"сцена {scene_id}: subtitle_url должен вести на archive.org")
+                scene_payload["subtitle_url"] = subtitle_url.strip()[:2000]
+        else:
+            raw_mode = scene.get("recording_mode")
+            if raw_mode not in (None, "", "classic"):
+                raise CinemaCatalogError(f"сцена {scene_id}: recording_mode без roles должен быть classic")
+            scene_payload["recording_mode"] = "classic"
+        scenes.append(scene_payload)
         counts[category_id] += 1
     for category in categories:
         category["count"] = counts[category["id"]]
