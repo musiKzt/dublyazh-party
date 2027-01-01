@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Дубляж Пати — озвучь и угорай</title>
+  <meta name="description" content="Онлайн-игра для компании: озвучивайте немые клипы, собирайте миксы и голосуйте за лучший голос. До 8 игроков.">
+  <meta name="theme-color" content="#100B24">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="Дубляж Пати">
+  <link rel="manifest" href="/manifest.webmanifest">
+  <link rel="icon" type="image/png" href="/icons/favicon-32.png">
+  <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png">
+  <link rel="stylesheet" href="/static/styles.css">
+</head>
+<body>
+  <a class="skip-link" href="#app">Перейти к содержимому</a>
+  <div id="connection-banner" class="connection-banner" role="status" aria-live="polite" hidden>
+    <span class="connection-banner__spinner" aria-hidden="true"></span>
+    <span id="connection-banner-text">Нет соединения. Переподключаемся…</span>
+  </div>
+  <main id="app" class="app-shell" tabindex="-1">
+    <div class="boot-screen" role="status">
+      <img src="/icons/icon-192.png" width="72" height="72" alt="">
+      <p>Дубляж Пати</p>
+      <span>Загружаем комнату…</span>
+    </div>
+  </main>
+  <div id="toasts" class="toast-stack" aria-live="polite" aria-atomic="false"></div>
+  <div id="modal-root"></div>
+  <noscript>
+    <div class="noscript">Для игры нужен включённый JavaScript: в нём запись с микрофона, синхронный плеер и голосование.</div>
+  </noscript>
+  <script src="/static/app.js" defer></script>
+</body>
+</html>

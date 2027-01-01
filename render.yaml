@@ -1,0 +1,31 @@
+# Бесплатный деплой «Дубляж Пати» на Render (Web Service, Docker, план Free).
+# Использование: New → Blueprint → выбрать репозиторий с этим файлом.
+# Ограничения Render Free: 0.1 CPU / 512 МБ RAM, засыпание через 15 минут без трафика,
+# эфемерный диск (комнаты и миксы пропадают при перезапуске), 750 часов инстанса в месяц.
+services:
+  - type: web
+    name: dublyazh-party
+    runtime: docker
+    plan: free
+    region: frankfurt
+    branch: main
+    dockerfilePath: ./Dockerfile
+    dockerContext: .
+    healthCheckPath: /healthz
+    autoDeploy: true
+    envVars:
+      - key: DATA_DIR
+        value: /data
+      - key: CLIPS_DIR
+        value: /data/clips
+      - key: ROOM_TTL_SECONDS
+        value: 7200
+      - key: MAX_UPLOAD_MB
+        value: 25
+      - key: MAX_ROOM_PLAYERS
+        value: 8
+      # На 0.1 CPU сборка микса идёт медленнее — даём ffmpeg запас по времени.
+      - key: MIX_TIMEOUT_SECONDS
+        value: 900
+      - key: AUTO_MIX
+        value: true
