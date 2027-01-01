@@ -99,7 +99,6 @@ class Settings:
     uploads_dir: Path
     mixes_dir: Path
     reels_dir: Path
-    cinema_clips_dir: Path
     logs_dir: Path
     room_ttl_seconds: int = 7200
     cleanup_interval_seconds: int = 60
@@ -114,6 +113,7 @@ class Settings:
     auto_mix: bool = True
     public_url: str = ""
     allowed_origins: list[str] = field(default_factory=list)
+    cinema_clips_dir: Path | None = None
 
     def __post_init__(self) -> None:
         self.public_url = _normalize_public_url(self.public_url)
@@ -122,6 +122,8 @@ class Settings:
             origin = origin_from_url(self.public_url)
             if origin:
                 self.allowed_origins = [origin]
+        if self.cinema_clips_dir is None:
+            self.cinema_clips_dir = self.data_dir / "cinema-clips"
         for field_name in ("data_dir", "clips_dir", "static_dir", "uploads_dir", "mixes_dir", "reels_dir", "cinema_clips_dir", "logs_dir"):
             path = Path(getattr(self, field_name))
             setattr(self, field_name, path if path.is_absolute() else self.base_dir / path)
