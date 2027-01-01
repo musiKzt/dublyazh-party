@@ -43,12 +43,15 @@ class ClipCatalog:
         clips_dir: Path,
         probe: Callable[[Path], dict[str, Any] | None] | None = None,
         runtime_dir: Path | None = None,
+        custom_dir: Path | None = None,
     ):
         self.clips_dir = Path(clips_dir)
         self.runtime_dir = Path(runtime_dir) if runtime_dir is not None else None
+        self.custom_dir = Path(custom_dir) if custom_dir is not None else None
         self._probe = probe
         self._lock = threading.RLock()
         self._items: dict[str, dict[str, Any]] = {}
+        self._custom_items: dict[str, dict[str, Any]] = {}
         self._runtime_items: dict[str, dict[str, Any]] = {}
         self._signatures: dict[str, tuple[Any, ...]] = {}
 
@@ -63,25 +66,30 @@ class ClipCatalog:
     def refresh(self) -> None:
         with self._lock:
             builtin_items, builtin_signatures = self._scan_dir(self.clips_dir, runtime=False)
+            if self.custom_dir is not None:
+                custom_items, custom_signatures = self._scan_dir(self.custom_dir, runtime=False, custom=True)
+            else:
+                custom_items, custom_signatures = {}, {}
             if self.runtime_dir is not None:
                 runtime_items, runtime_signatures = self._scan_dir(self.runtime_dir, runtime=True)
             else:
                 runtime_items, runtime_signatures = {}, {}
             self._items = builtin_items
+            self._custom_items = custom_items
             self._runtime_items = runtime_items
-            self._signatures = {**builtin_signatures, **runtime_signatures}
+            self._signatures = {**builtin_signatures, **custom_signatures, **runtime_signatures}
 
-    def _scan_dir(self, directory: Path, *, runtime: bool) -> tuple[dict[str, dict[str, Any]], dict[str, tuple[Any, ...]]]:
+    def _scan_dir(self, directory: Path, *, runtime: bool, custom: bool = False) -> tuple[dict[str, dict[str, Any]], dict[str, tuple[Any, ...]]]:
         if not directory.exists():
             return {}, {}
-        cache = self._runtime_items if runtime else self._items
+        cache = self._runtime_items if runtime else (self._custom_items if custom else self._items)
         current: dict[str, dict[str, Any]] = {}
         signatures: dict[str, tuple[Any, ...]] = {}
         for json_path in sorted(directory.glob("*.json")):
             clip_id = json_path.stem
             if runtime and not clip_id.startswith("cinema-"):
                 continue
-            cache_key = ("runtime:" if runtime else "clip:") + clip_id
+            cache_key = ("runtime:" if runtime else ("custom:" if custom else "clip:")) + clip_id
             video_path = directory / f"{clip_id}.mp4"
             if not video_path.exists():
                 logger.warning(INVALID_CLIP_MESSAGE.format(name=clip_id, reason="рядом нет MP4-файла с тем же именем"))
@@ -112,6 +120,11 @@ class ClipCatalog:
                     if thumbnail_path is not None:
                         metadata["thumbnail_url"] = f"/media/cinema-clips/{quote(thumbnail_path.name)}"
                     metadata["runtime"] = True
+                elif custom:
+                    metadata["video_url"] = f"/media/custom-clips/{quote(video_path.name)}"
+                    if thumbnail_path is not None:
+                        metadata["thumbnail_url"] = f"/media/custom-clips/{quote(thumbnail_path.name)}"
+                    metadata["custom"] = True
                 current[clip_id] = metadata
                 signatures[cache_key] = signature
             except Exception as exc:  # noqa: BLE001 - один плохой клип не должен ломать каталог
@@ -275,7 +288,8 @@ class ClipCatalog:
     def list_raw(self) -> list[dict[str, Any]]:
         self.refresh()
         with self._lock:
-            return [dict(self._items[key]) for key in sorted(self._items)]
+            merged = {**self._items, **self._custom_items}
+            return [dict(merged[key]) for key in sorted(merged)]
 
     def get(self, clip_id: str | None) -> dict[str, Any] | None:
         if not clip_id:
@@ -283,6 +297,8 @@ class ClipCatalog:
         self.refresh()
         with self._lock:
             item = self._items.get(clip_id)
+            if item is None:
+                item = self._custom_items.get(clip_id)
             if item is None:
                 item = self._runtime_items.get(clip_id)
             return dict(item) if item else None
@@ -305,6 +321,7 @@ class ClipCatalog:
             "is_new": bool(item.get("is_new")),
             "improv_only": bool(item.get("improv_only")),
             "native_canvas": bool(item.get("native_canvas")),
+            "custom": bool(item.get("custom")),
             "roles": [
                 {
                     **role,
@@ -333,4 +350,4 @@ class ClipCatalog:
     def __len__(self) -> int:
         self.refresh()
         with self._lock:
-            return len(self._items)
+            return len(self._items) + len(self._custom_items)

@@ -24,6 +24,9 @@ logger = logging.getLogger("dublyazh.cinema_dub")
 
 ROLE_SETS: dict[str, tuple[str, ...]] = {
     "comedy": ("Герой", "Напарник", "Скептик"),
+    "animation": ("Герой", "Напарник", "Злодей"),
+    "series": ("Агент", "Учёный", "Скептик"),
+    "modern": ("Герой", "Напарник", "Скептик"),
     "horror": ("Свидетель", "Незнакомец", "Голос в тени"),
     "scifi": ("Капитан", "Учёный", "Система"),
     "detective": ("Детектив", "Подозреваемый", "Свидетель"),
@@ -208,7 +211,7 @@ def prepare_cinema_clip(settings: Settings, cinema: dict[str, Any], scene_id: st
             payload = {
                 "id": clip_id,
                 "title": scene["title"],
-                "description": f"Свободный дубляж фрагмента фильма «{scene['title']}» ({scene['year']}). Придумайте реплики сами: у каждого героя есть примерно две минуты, чтобы озвучить сцену своим голосом.",
+                "description": f"Свободный дубляж фрагмента «{scene['title']}» ({scene['year']}). Придумайте реплики сами: у каждого героя есть примерно две минуты, чтобы озвучить сцену своим голосом.",
                 "width": int(probe["width"]),
                 "height": int(probe["height"]),
                 "fps": int(probe.get("fps") or 24),

@@ -31,7 +31,7 @@ RUN python -m app.prebuild_reels /app/reels
 # Entrypoint запускается от root только чтобы подготовить права на /data,
 # затем через setpriv понижает права до appuser.
 RUN useradd --system --uid 10001 --user-group --home-dir /app --shell /usr/sbin/nologin appuser \
-    && mkdir -p /data/uploads /data/mixes /data/reels /data/cinema-clips /data/logs /data/clips \
+    && mkdir -p /data/uploads /data/mixes /data/reels /data/cinema-clips /data/custom-clips /data/logs /data/clips \
     && chown -R appuser:appuser /data /app \
     && chmod +x /usr/local/bin/docker-entrypoint.sh
 

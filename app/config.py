@@ -114,6 +114,9 @@ class Settings:
     public_url: str = ""
     allowed_origins: list[str] = field(default_factory=list)
     cinema_clips_dir: Path | None = None
+    custom_clips_dir: Path | None = None
+    max_video_upload_bytes: int = 100 * 1024 * 1024
+    max_custom_video_seconds: int = 180
 
     def __post_init__(self) -> None:
         self.public_url = _normalize_public_url(self.public_url)
@@ -124,7 +127,9 @@ class Settings:
                 self.allowed_origins = [origin]
         if self.cinema_clips_dir is None:
             self.cinema_clips_dir = self.data_dir / "cinema-clips"
-        for field_name in ("data_dir", "clips_dir", "static_dir", "uploads_dir", "mixes_dir", "reels_dir", "cinema_clips_dir", "logs_dir"):
+        if self.custom_clips_dir is None:
+            self.custom_clips_dir = self.data_dir / "custom-clips"
+        for field_name in ("data_dir", "clips_dir", "static_dir", "uploads_dir", "mixes_dir", "reels_dir", "cinema_clips_dir", "custom_clips_dir", "logs_dir"):
             path = Path(getattr(self, field_name))
             setattr(self, field_name, path if path.is_absolute() else self.base_dir / path)
         self.db_path = self.db_path if self.db_path.is_absolute() else self.base_dir / self.db_path
@@ -133,12 +138,17 @@ class Settings:
         self.mixes_dir.mkdir(parents=True, exist_ok=True)
         self.reels_dir.mkdir(parents=True, exist_ok=True)
         self.cinema_clips_dir.mkdir(parents=True, exist_ok=True)
+        self.custom_clips_dir.mkdir(parents=True, exist_ok=True)
         self.logs_dir.mkdir(parents=True, exist_ok=True)
         self.db_path.parent.mkdir(parents=True, exist_ok=True)
 
     @property
     def max_upload_mb(self) -> int:
         return max(1, self.max_upload_bytes // (1024 * 1024))
+
+    @property
+    def max_video_upload_mb(self) -> int:
+        return max(1, self.max_video_upload_bytes // (1024 * 1024))
 
     @classmethod
     def from_env(cls, **overrides: Any) -> "Settings":
@@ -168,6 +178,11 @@ class Settings:
         else:
             max_upload_bytes = 25 * 1024 * 1024
 
+        if os.getenv("MAX_VIDEO_UPLOAD_MB") not in (None, ""):
+            max_video_upload_bytes = max(1, _env_int("MAX_VIDEO_UPLOAD_MB", 100)) * 1024 * 1024
+        else:
+            max_video_upload_bytes = 100 * 1024 * 1024
+
         max_players = _env_int("MAX_ROOM_PLAYERS", _env_int("MAX_PLAYERS", 8))
         public_url = overrides.pop("public_url", os.getenv("PUBLIC_URL", ""))
         raw_origins = overrides.pop("allowed_origins", os.getenv("ALLOWED_ORIGINS", ""))
@@ -182,6 +197,9 @@ class Settings:
             "mixes_dir": data_root / "mixes",
             "reels_dir": data_root / "reels",
             "cinema_clips_dir": data_root / "cinema-clips",
+            "custom_clips_dir": data_root / "custom-clips",
+            "max_video_upload_bytes": max_video_upload_bytes,
+            "max_custom_video_seconds": _env_int("MAX_CUSTOM_VIDEO_SECONDS", 180),
             "logs_dir": data_root / "logs",
             "room_ttl_seconds": _env_int("ROOM_TTL_SECONDS", 2 * 60 * 60),
             "cleanup_interval_seconds": _env_int("CLEANUP_INTERVAL_SECONDS", 60),

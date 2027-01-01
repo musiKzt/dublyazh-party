@@ -11,6 +11,8 @@ ALLOWED_LICENSE_PREFIXES = (
     "https://creativecommons.org/publicdomain/",
     "https://creativecommons.org/licenses/publicdomain/",
     "https://creativecommons.org/licenses/by/",
+    "https://creativecommons.org/licenses/by-sa/",
+    "https://creativecommons.org/licenses/by-nc-sa/",
 )
 
 

@@ -117,6 +117,7 @@
     clock: createClock(),
     entryError: '',
     entryBusy: false,
+    videoUploadBusy: false,
     joinCode: '',
     catalogCategory: 'all',
     homeTab: 'home',
@@ -124,7 +125,7 @@
     homeQuery: '',
     cinema: null,
     cinemaCategory: 'comedy',
-    cinemaPickerCategory: 'comedy',
+    cinemaPickerCategory: null,
     cinemaDubbingClip: null,
     cinemaBusy: false,
     preferredClipId: null,
@@ -428,6 +429,7 @@
     clips: () => request('/api/clips', { auth: false }),
     cinema: () => request('/api/cinema', { auth: false }),
     cinemaDub: (sceneId) => request(`/api/cinema/${encodeURIComponent(sceneId)}/dub`, { method: 'POST', body: {}, auth: false, timeout: 240000 }),
+    uploadClip: (formData) => request('/api/custom-clips', { method: 'POST', body: formData, auth: false, timeout: 300000 }),
     stats: () => request('/api/stats', { auth: false }),
     createRoom: (name, clipId = null) => request('/api/rooms', { method: 'POST', body: { name, clip_id: clipId || null }, auth: false }),
     joinRoom: (code, name) => request(`/api/rooms/${encodeURIComponent(code)}/join`, { method: 'POST', body: { name }, auth: false }),
@@ -1359,6 +1361,7 @@
 
   function homeItemCategories(item) {
     if (item.kind === 'local') {
+      if (item.clip.custom) return ['custom'];
       const list = ['scripted'];
       if (item.clip.is_new) list.push('new');
       return list;
@@ -1376,6 +1379,7 @@
       if (items.some((item) => item.kind === 'cinema' && item.scene.category === genre.id)) list.push({ id: `genre:${genre.id}`, label: genre.label });
     }
     if (items.some((item) => item.kind === 'local')) list.push({ id: 'scripted', label: 'Сценарии' });
+    if (items.some((item) => item.kind === 'local' && item.clip.custom)) list.push({ id: 'custom', label: 'Мои видео' });
     return list;
   }
 
@@ -1420,6 +1424,7 @@
 
   function homeItemTags(item) {
     if (item.kind === 'local') {
+      if (item.clip.custom) return ['импровизация', 'моё видео'];
       return [clipIsFullScene(item.clip) ? 'полная сцена' : 'клип', item.clip.is_new ? 'новинка' : ''].filter(Boolean);
     }
     return ['импровизация', item.scene.category_label, item.scene.year ? String(item.scene.year) : ''].filter(Boolean);
@@ -1536,9 +1541,14 @@
       let name = '';
       let role = '';
       if (item.kind === 'local') {
-        const full = String((item.clip.credit && item.clip.credit.author) || 'Blender Foundation');
-        name = full.split('/')[0].trim() || 'Blender Foundation';
-        role = 'Открытая студия';
+        if (item.clip.custom) {
+          name = 'Ты';
+          role = 'Своё видео';
+        } else {
+          const full = String((item.clip.credit && item.clip.credit.author) || 'Blender Foundation');
+          name = full.split('/')[0].trim() || 'Blender Foundation';
+          role = 'Открытая студия';
+        }
       } else {
         name = item.scene.director || 'Неизвестный автор';
         role = 'Режиссёр';
@@ -1670,6 +1680,107 @@
       <div class="modal-actions"><button type="button" class="btn btn-primary" data-action="close-modal">Понятно</button></div>`;
   }
 
+  function videoUploadModalHtml() {
+    return `
+      <div class="video-upload-modal">
+        <p class="eyebrow">Своё видео</p>
+        <h2>Добавь видео для дубляжа</h2>
+        <p class="modal-lead">Выбери скачанный видеофайл (MP4, WebM, MOV, MKV) до 100 МБ и до 3 минут. Сервер уберёт звук, приведёт видео к совместимому формату и добавит сцену в категорию «Мои видео». Файл хранится до перезапуска сервера.</p>
+        <form id="videoUploadForm" data-form="video-upload" novalidate>
+          <label class="field">
+            <span>Название сцены</span>
+            <input id="videoTitleInput" name="title" type="text" maxlength="80" autocomplete="off" placeholder="Например, сцена из сериала">
+          </label>
+          <label class="video-file-pick" for="videoFileInput">
+            <input id="videoFileInput" name="file" type="file" accept="video/*,.mp4,.m4v,.mov,.mkv,.webm,.avi" required>
+            <span class="video-file-btn">Выбрать видео</span>
+            <span id="videoFileName" class="video-file-name">Файл не выбран</span>
+          </label>
+          <div id="videoUploadError" class="alert alert--error" role="alert" hidden></div>
+          <p id="videoUploadStatus" class="hint" role="status" aria-live="polite"></p>
+          <div class="modal-actions">
+            <button type="button" class="btn btn-ghost" data-action="close-modal">Отмена</button>
+            <button type="submit" class="btn btn-primary" id="videoUploadSubmit">Загрузить и играть</button>
+          </div>
+        </form>
+      </div>`;
+  }
+
+  function openVideoUploadModal() {
+    openModal(videoUploadModalHtml(), 'Добавить своё видео');
+  }
+
+  function setVideoUploadError(message) {
+    const box = document.getElementById('videoUploadError');
+    if (!box) return;
+    box.hidden = !message;
+    box.textContent = message || '';
+  }
+
+  async function submitVideoUpload(form, submitter) {
+    if (ui.videoUploadBusy) return;
+    const fileInput = form.elements.file;
+    const file = fileInput && fileInput.files && fileInput.files[0];
+    if (!file) {
+      setVideoUploadError('Выбери видеофайл: MP4, WebM, MOV или MKV до 100 МБ.');
+      return;
+    }
+    const limitMb = 100;
+    if (file.size > limitMb * 1024 * 1024) {
+      setVideoUploadError(`Файл больше ${limitMb} МБ. Выбери видео поменьше или обрежь его до 3 минут.`);
+      return;
+    }
+    const titleInput = form.elements.title;
+    const title = String((titleInput && titleInput.value) || '').trim();
+    const button = submitter || document.getElementById('videoUploadSubmit');
+    const status = document.getElementById('videoUploadStatus');
+    setVideoUploadError('');
+    ui.videoUploadBusy = true;
+    if (button) {
+      button.disabled = true;
+      button.textContent = 'Загружаем и обрабатываем…';
+    }
+    if (status) status.textContent = 'Загружаем видео на сервер и готовим сцену. Это может занять до минуты…';
+    try {
+      const fd = new FormData();
+      fd.append('file', file, file.name);
+      if (title) fd.append('title', title);
+      const payload = await api.uploadClip(fd);
+      const clipsPayload = await api.clips();
+      ui.clips = Array.isArray(clipsPayload.clips) ? clipsPayload.clips : ui.clips;
+      ui.catalogCategory = 'custom';
+      ui.homeQuery = '';
+      ui.homeSearchOpen = false;
+      ui.homeTab = 'home';
+      closeModal();
+      renderEntryCatalog();
+      renderFeedPanel();
+      renderAuthorsPanel();
+      renderHomeTab();
+      const clip = payload && payload.clip;
+      const minutes = Math.max(1, Math.round(Number(payload && payload.max_seconds) || 180) / 60 * 10) / 10;
+      toast(payload && payload.trimmed
+        ? `Видео готово: взяли первые ${minutes} мин. Сцена — в категории «Мои видео».`
+        : 'Видео добавлено в категорию «Мои видео».', 'success', 5200);
+      if (clip && clip.id) {
+        window.setTimeout(() => {
+          if (ui.view === 'entry' && ui.clips.some((item) => item.id === clip.id)) openScenePreview(clip.id);
+        }, 140);
+      }
+    } catch (error) {
+      const message = error && error.message ? error.message : 'Не удалось загрузить видео. Попробуй ещё раз.';
+      setVideoUploadError(message);
+      if (status) status.textContent = '';
+      if (button) {
+        button.disabled = false;
+        button.textContent = 'Загрузить и играть';
+      }
+      toast(message, 'error', 5200);
+    } finally {
+      ui.videoUploadBusy = false;
+    }
+  }
+
   function bottomNavHtml() {
     const tab = ui.homeTab || 'home';
     const item = (id, label) => `<button type="button" class="bottom-nav__item ${tab === id ? 'is-active' : ''}" data-action="home-tab" data-tab="${id}" ${tab === id ? 'aria-current="page"' : ''}>${homeIcon(id)}<span>${label}</span></button>`;
@@ -1693,7 +1804,7 @@
             <span class="brand-name">Дубляж <em>Пати</em></span>
           </div>
           <div class="home-top-actions app-bar-actions">
-            <button type="button" class="app-pill-btn" data-action="open-start-sheet" data-focus="name">Создать</button>
+            <button type="button" class="app-pill-btn app-plus-btn" data-action="open-video-upload" aria-label="Добавить своё видео" title="Добавить своё видео"><span aria-hidden="true">＋</span> Видео</button>
             <button type="button" class="app-round-btn" data-action="home-search-toggle" aria-label="Поиск сцены" aria-expanded="${ui.homeSearchOpen ? 'true' : 'false'}">${homeIcon('search')}</button>
             <button type="button" class="app-avatar" data-action="home-tab" data-tab="account" aria-label="Аккаунт">${esc(name.trim() ? initials(name) : '♪')}</button>
           </div>
@@ -3048,7 +3159,11 @@
       take.phase = 'done';
       take.blob = null;
       take.chunks = [];
-      chooseNextCueAfterUpload(take.roleId, take.cueIndex, payload && payload.state);
+      if (take.manualStop) {
+        toast('Запись остановлена и сохранена. Нажми «Запись», чтобы переписать реплику.', 'info', 3600);
+      } else {
+        chooseNextCueAfterUpload(take.roleId, take.cueIndex, payload && payload.state);
+      }
       ui.record.cueTake = null;
       applyResponse(payload);
       if (ui.view === 'recording') {
@@ -3097,10 +3212,10 @@
         hint = 'Разреши доступ к микрофону в браузере.';
       } else if (take.phase === 'countdown') {
         status = `отсчёт ${take.countdown}…`;
-        hint = 'Приготовься: запись начнётся после отсчёта 3–2–1.';
+        hint = 'Приготовься: запись начнётся после отсчёта 3–2–1. Кнопка «Стоп» отменит запись.';
       } else if (take.phase === 'recording') {
         status = 'идёт запись';
-        hint = 'Говори в любой момент — запись остановится сама в конце куска.';
+        hint = 'Говори! Нажми «Стоп», чтобы остановиться и переписать реплику, или запись остановится сама в конце куска.';
       } else if (take.phase === 'stopping') {
         status = 'обрабатываем…';
         hint = 'Секунду, собираем дубль.';
@@ -3155,10 +3270,18 @@
     if (videoBtn) videoBtn.classList.toggle('is-playing', Boolean(video && !video.paused && !busy));
     if (takeBtn) takeBtn.disabled = busy || !hasTakeUrl;
     if (recBtn) {
-      recBtn.disabled = busy || !line.clip_url;
-      recBtn.classList.toggle('is-busy', busy);
+      const stopMode = Boolean(take && ['requesting', 'countdown', 'recording'].includes(take.phase));
+      recBtn.disabled = stopMode ? false : (busy || !line.clip_url);
+      recBtn.dataset.action = stopMode ? 'cue-stop' : 'cue-record';
+      recBtn.classList.toggle('is-stop', stopMode);
+      recBtn.classList.toggle('is-busy', busy && !stopMode);
       recBtn.classList.toggle('is-recording', Boolean(take && take.phase === 'recording'));
       recBtn.classList.toggle('is-counting', Boolean(take && (take.phase === 'countdown' || take.phase === 'requesting')));
+      const core = recBtn.querySelector('.cue-rec-core');
+      if (core) core.textContent = stopMode ? '■' : '🎙';
+      const label = recBtn.querySelector('.cue-rec-label');
+      if (label) label.textContent = stopMode ? 'Стоп' : 'Запись';
+      recBtn.setAttribute('aria-label', stopMode ? 'Остановить запись' : 'Записать реплику');
     }
     if (badge) badge.hidden = !(take && (take.phase === 'recording' || take.phase === 'stopping'));
     if (overlay) {
@@ -3249,6 +3372,25 @@
       return;
     }
     startCueTake();
+  }
+
+  function actionCueStop() {
+    const take = ui.record.cueTake;
+    if (!take) return;
+    if (take.phase === 'recording') {
+      take.manualStop = true;
+      stopCueTake(take);
+      return;
+    }
+    if (take.phase === 'requesting' || take.phase === 'countdown') {
+      cleanupCueTake(take);
+      ui.record.cueTake = null;
+      stopCueVideoPreview();
+      const overlay = document.getElementById('countdownOverlay');
+      if (overlay) overlay.hidden = true;
+      if (ui.view === 'recording') patchCueStudio();
+      toast('Запись отменена. Можно записать реплику заново.', 'info', 2600);
+    }
   }
 
   function actionCueRetryUpload() {
@@ -3852,10 +3994,15 @@
         <p class="record-tip">Смотри на экран и слушай сигналы. Запись начнётся после «Поехали!».</p>
         <button type="button" class="btn btn-ghost btn-sm btn-block" data-action="record-cancel">Отменить</button>`;
     }
-    if (take.phase === 'recording' || take.phase === 'stopping') {
+    if (take.phase === 'recording') {
       return `
-        <button type="button" class="record-button is-recording" disabled><span class="record-dot" aria-hidden="true">●</span><span>${take.phase === 'stopping' ? 'Обрабатываем…' : 'Идёт запись…'}</span></button>
-        <p class="record-tip">${take.phase === 'stopping' ? 'Секунду, собираем дубль.' : (reel ? 'Говори! Запись остановится сама в конце твоей нарезки.' : 'Говори! Запись остановится сама в конце роли.')}</p>`;
+        <button type="button" class="record-button is-recording record-stop-button" data-action="record-stop" data-role-id="${esc(role.id)}"><span class="record-stop-square" aria-hidden="true">■</span><span>Стоп и переписать</span></button>
+        <p class="record-tip">${reel ? 'Говори! Запись остановится сама в конце твоей нарезки.' : 'Говори! Запись остановится сама в конце роли.'} Нажми «Стоп», чтобы остановиться и переписать дубль.</p>`;
+    }
+    if (take.phase === 'stopping') {
+      return `
+        <button type="button" class="record-button is-recording" disabled><span class="record-dot" aria-hidden="true">●</span><span>Обрабатываем…</span></button>
+        <p class="record-tip">Секунду, собираем дубль.</p>`;
     }
     if (take.phase === 'preview' || take.phase === 'upload_error') {
       const error = take.phase === 'upload_error' && take.error ? `<div class="alert alert--error" role="alert">${esc(take.error)}</div>` : '';
@@ -4440,6 +4587,11 @@
   function actionRecordCancel() {
     const take = currentTake();
     if (take && ['requesting', 'countdown', 'recording', 'stopping'].includes(take.phase)) cancelTake(take);
+  }
+
+  function actionRecordStop() {
+    const take = currentTake();
+    if (take && take.phase === 'recording') stopTake(take);
   }
 
   function actionRecordAgain() {
@@ -5180,6 +5332,9 @@
       case 'open-start-sheet':
         openStartSheet(element.dataset.focus || 'name');
         break;
+      case 'open-video-upload':
+        openVideoUploadModal();
+        break;
       case 'close-start-sheet':
         closeStartSheet();
         break;
@@ -5242,6 +5397,7 @@
       case 'cue-next': actionCueNext(); break;
       case 'cue-role': actionCueRole(element); break;
       case 'cue-record': actionCueRecord(); break;
+      case 'cue-stop': actionCueStop(); break;
       case 'cue-retry-upload': actionCueRetryUpload(); break;
       case 'cue-play-video': actionCuePlayVideo(); break;
       case 'cue-play-take': actionCuePlayTake(); break;
@@ -5250,6 +5406,7 @@
         startTake(element.dataset.roleId || ui.record.selectedRoleId);
         break;
       case 'record-cancel': actionRecordCancel(); break;
+      case 'record-stop': actionRecordStop(); break;
       case 'record-again': actionRecordAgain(); break;
       case 'record-submit': uploadTake(element.dataset.roleId || ui.record.selectedRoleId); break;
       case 'preview-toggle': actionPreviewToggle(); break;
@@ -5270,12 +5427,27 @@
     if (!form) return;
     event.preventDefault();
     if (form.dataset.form === 'entry') submitEntry(form, event.submitter || form.querySelector('[data-mode="create"]'));
+    else if (form.dataset.form === 'video-upload') submitVideoUpload(form, event.submitter || document.getElementById('videoUploadSubmit'));
   }
 
   function handleChange(event) {
     const target = event.target;
     if (!target || !target.matches) return;
-    if (target.matches('[data-change="manual-assign"]')) {
+    if (target.id === 'videoFileInput') {
+      const file = target.files && target.files[0];
+      const nameEl = document.getElementById('videoFileName');
+      setVideoUploadError('');
+      if (file) {
+        const sizeMb = (file.size / 1048576).toFixed(1);
+        if (nameEl) nameEl.textContent = `${file.name} · ${sizeMb} МБ`;
+        const titleInput = document.getElementById('videoTitleInput');
+        if (titleInput && !titleInput.value.trim()) {
+          titleInput.value = file.name.replace(/\.[^.]+$/, '').replace(/[_.]+/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 80);
+        }
+      } else if (nameEl) {
+        nameEl.textContent = 'Файл не выбран';
+      }
+    } else if (target.matches('[data-change="manual-assign"]')) {
       const index = Number(target.dataset.roleIndex);
       if (!Number.isFinite(index)) return;
       ui.manualAssignments[index] = target.value || '';

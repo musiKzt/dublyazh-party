@@ -24,6 +24,7 @@ from .cinema_dub import CinemaDubError, prepare_cinema_clip
 from .cinema import load_cinema
 from .clips import ClipCatalog
 from .config import Settings
+from .custom_clips import CustomClipError, create_custom_clip
 from .db import Database
 from .effects import EffectError, normalize_effect
 from .mixer import MixError, probe_audio, probe_video, run_mix
@@ -190,6 +191,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         settings.clips_dir,
         probe=lambda path: probe_video(path, settings.resolve_tool("ffprobe")),
         runtime_dir=settings.cinema_clips_dir,
+        custom_dir=settings.custom_clips_dir,
     )
     cinema = load_cinema()
     database = Database(settings.db_path)
@@ -463,6 +465,68 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     @app.get("/api/clips")
     async def list_clips() -> dict[str, Any]:
         return {"clips": catalog.list_public(), "server_time_ms": now_ms()}
+
+    @app.post("/api/custom-clips", status_code=201)
+    async def upload_custom_clip(
+        request: Request,
+        file: UploadFile = File(...),
+        title: str = Form(default=""),
+    ) -> dict[str, Any]:
+        declared_length = request.headers.get("content-length")
+        if declared_length:
+            try:
+                declared_bytes = int(declared_length)
+            except ValueError:
+                declared_bytes = 0
+            if declared_bytes > settings.max_video_upload_bytes + MAX_MULTIPART_OVERHEAD:
+                raise GameError(
+                    413,
+                    f"Видео слишком большое: максимум {settings.max_video_upload_mb} МБ.",
+                    "video_too_large",
+                )
+        directory = settings.custom_clips_dir
+        directory.mkdir(parents=True, exist_ok=True)
+        temp_path = directory / f".upload-{uuid.uuid4().hex}.bin"
+        size_bytes = 0
+        try:
+            try:
+                with temp_path.open("wb") as output:
+                    while True:
+                        chunk = await file.read(MAX_UPLOAD_CHUNK)
+                        if not chunk:
+                            break
+                        size_bytes += len(chunk)
+                        if size_bytes > settings.max_video_upload_bytes:
+                            raise GameError(
+                                413,
+                                f"Видео слишком большое: максимум {settings.max_video_upload_mb} МБ.",
+                                "video_too_large",
+                            )
+                        output.write(chunk)
+            finally:
+                await file.close()
+            if size_bytes == 0:
+                raise GameError(400, "Файл пуст. Выбери видео и попробуй снова.", "empty_video")
+            try:
+                info = await asyncio.to_thread(create_custom_clip, settings, temp_path, title, file.filename or "")
+            except CustomClipError as exc:
+                logger.warning("Своё видео отклонено: %s | %s", exc.user_message, exc.technical)
+                raise GameError(exc.status_code, exc.user_message, exc.code) from exc
+            clip = await asyncio.to_thread(catalog.get, info["id"])
+            if clip is None:
+                raise GameError(500, "Видео обработано, но не появилось в каталоге. Обнови страницу.", "custom_clip_missing")
+            return {
+                "ok": True,
+                "clip": catalog.public(clip),
+                "trimmed": bool(info.get("trimmed")),
+                "max_seconds": int(info.get("max_seconds") or settings.max_custom_video_seconds),
+            }
+        finally:
+            if temp_path.exists():
+                try:
+                    temp_path.unlink()
+                except OSError:
+                    logger.warning("Не удалось удалить временный файл загрузки видео %s", temp_path)
 
     @app.get("/api/cinema")
     async def list_cinema() -> dict[str, Any]:
@@ -912,6 +976,15 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         if not CLIP_MEDIA_RE.fullmatch(filename):
             raise StarletteHTTPException(status_code=404)
         path = _safe_media_path(settings.cinema_clips_dir, filename)
+        if path is None:
+            raise StarletteHTTPException(status_code=404)
+        return FileResponse(path)
+
+    @app.get("/media/custom-clips/{filename:path}", include_in_schema=False)
+    async def media_custom_clip(filename: str) -> FileResponse:
+        if not CLIP_MEDIA_RE.fullmatch(filename):
+            raise StarletteHTTPException(status_code=404)
+        path = _safe_media_path(settings.custom_clips_dir, filename)
         if path is None:
             raise StarletteHTTPException(status_code=404)
         return FileResponse(path)

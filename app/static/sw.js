@@ -1,6 +1,6 @@
 /* Service worker «Дубляж Пати»: кеширует только оболочку приложения.
    API, WebSocket, видео и загрузки всегда идут в сеть и не кешируются. */
-const CACHE_NAME = 'dublyazh-party-shell-v11';
+const CACHE_NAME = 'dublyazh-party-shell-v12';
 const APP_SHELL = [
   '/',
   '/static/styles.css',

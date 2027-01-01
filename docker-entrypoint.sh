@@ -10,7 +10,7 @@ DATA_DIR="${DATA_DIR:-/data}"
 PORT="${PORT:-8000}"
 
 prepare_data() {
-    mkdir -p "$1/uploads" "$1/mixes" "$1/reels" "$1/cinema-clips" "$1/logs" 2>/dev/null
+    mkdir -p "$1/uploads" "$1/mixes" "$1/reels" "$1/cinema-clips" "$1/custom-clips" "$1/logs" 2>/dev/null
 }
 
 if ! prepare_data "$DATA_DIR"; then

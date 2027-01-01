@@ -3012,3 +3012,100 @@ body.has-conn-banner .entry-screen.home-app { height: calc(100dvh - 42px); }
   .home-app .home-featured .feature-content { min-height: 310px; }
   .feed-title { font-size: 1rem; }
 }
+
+/* Кнопка «+ Видео» в шапке */
+.app-plus-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding-left: 10px;
+  padding-right: 12px;
+}
+.app-plus-btn span {
+  font-size: 1.15em;
+  font-weight: 900;
+  line-height: 1;
+}
+
+/* Модалка загрузки своего видео */
+.video-upload-modal .modal-lead { margin-bottom: 14px; }
+.video-upload-modal .field { margin-bottom: 12px; }
+.video-upload-modal .field input {
+  width: 100%;
+  min-height: 46px;
+  padding: 11px 13px;
+  border-radius: 14px;
+  border: 1px solid var(--line);
+  background: rgba(255, 255, 255, 0.04);
+  color: var(--text);
+  font-size: 0.88rem;
+}
+.video-upload-modal .field input:focus { outline: none; border-color: rgba(170, 145, 255, 0.75); box-shadow: 0 0 0 3px rgba(139, 108, 255, 0.18); }
+.video-file-pick {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  width: 100%;
+  min-height: 112px;
+  margin-bottom: 12px;
+  padding: 16px 12px;
+  border-radius: 18px;
+  border: 1px dashed rgba(170, 145, 255, 0.45);
+  background: rgba(139, 108, 255, 0.08);
+  cursor: pointer;
+  text-align: center;
+  transition: border-color 0.15s ease, background 0.15s ease;
+}
+.video-file-pick:hover { border-color: rgba(181, 139, 255, 0.85); background: rgba(139, 108, 255, 0.13); }
+.video-file-pick:focus-within { outline: 3px solid var(--cyan); outline-offset: 2px; }
+.video-file-pick input[type="file"] {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  opacity: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+.video-file-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 9px 16px;
+  border-radius: 999px;
+  background: linear-gradient(135deg, #8B6CFF 0%, #B36BFF 100%);
+  color: #fff;
+  font-size: 0.82rem;
+  font-weight: 800;
+}
+.video-file-name { color: var(--muted); font-size: 0.72rem; line-height: 1.35; overflow-wrap: anywhere; }
+.video-upload-modal .modal-actions { display: flex; gap: 9px; justify-content: flex-end; flex-wrap: wrap; margin-top: 12px; }
+.video-upload-modal .modal-actions .btn { min-height: 44px; }
+.video-upload-modal #videoUploadStatus { margin: 4px 0 0; min-height: 0; }
+
+/* Стоп-кнопка во время записи */
+.record-stop-button { background: linear-gradient(135deg, #FF5A5A, #C8294F); color: #FFF6F3; }
+.record-stop-button .record-stop-square {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 8px;
+  background: rgba(255, 255, 255, 0.22);
+  color: #fff;
+  font-size: 0.82rem;
+  line-height: 1;
+}
+.cue-rec-btn.is-stop .cue-rec-ring {
+  background: radial-gradient(circle at 35% 28%, #B54B5F, #4A1430 72%);
+  box-shadow: 0 0 0 2px rgba(255, 110, 130, 0.55), 0 10px 26px rgba(60, 8, 24, 0.55);
+}
+.cue-rec-btn.is-stop .cue-rec-core {
+  background: linear-gradient(160deg, #FF5A5A, #C8294F);
+  color: #FFF3F7;
+  font-size: 1.05rem;
+}
+.cue-rec-btn.is-stop .cue-rec-label { color: #FFD5DA; }
