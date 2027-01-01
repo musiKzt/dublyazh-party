@@ -5,8 +5,12 @@
 
 - `Dockerfile` — образ Python 3.12 + ffmpeg + шрифты, один процесс Uvicorn, `--workers 1`.
 - `render.yaml` — Blueprint: план `free`, runtime `docker`, healthcheck `/healthz`.
-- `app/`, `clips/` — код и встроенные клипы (5 сцен, включая две открытые сцены
-  Blender Foundation под CC BY 3.0, атрибуция в `clips/CREDITS.md`).
+- `app/`, `clips/` — код и две встроенные сцены для дубляжа из открытых фильмов
+  Blender Foundation под CC BY 3.0 (атрибуция в `clips/CREDITS.md`).
+- `app/cinema.json` — каталог онлайн-кинотеки: 50 двухминутных фрагментов
+  классических фильмов в 5 жанрах по 10 штук. Видео не хранится в образе и не
+  проксируется сервером: браузер загружает его с Internet Archive по клику.
+  Лицензии (Public Domain / CC0) и ссылки на источники — в `CINEMA_CREDITS.md`.
 - Игра доступна по адресу вида `https://<имя-сервиса>.onrender.com`; APK собирается
   скриптом `scripts/build_apk.ps1 -ServerUrl <адрес>` из локального проекта.
 

@@ -222,7 +222,7 @@ class ClipCatalog:
                 if len(categories) >= 8:
                     break
         if not categories:
-            categories = ["Открытое кино", "Новинки"] if credit else ["Демо"]
+            categories = ["Открытое кино", "Новинки"] if credit else []
         language = str(payload.get("language") or "ru").strip()[:16] or "ru"
         is_new = bool(payload.get("is_new")) if "is_new" in payload else bool(credit)
         thumbnail = ClipCatalog._thumbnail_path(video_path.parent, clip_id)

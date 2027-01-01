@@ -92,6 +92,8 @@
     entryBusy: false,
     joinCode: '',
     catalogCategory: 'all',
+    cinema: null,
+    cinemaCategory: 'comedy',
     preferredClipId: null,
     stats: null,
     manualMode: false,
@@ -214,6 +216,7 @@
 
   function openModal(html, label = 'Окно') {
     if (!modalRoot) return;
+    stopModalVideo();
     modalRoot.innerHTML = `<div class="modal-backdrop" data-modal-backdrop><div class="modal card" role="dialog" aria-modal="true" aria-label="${esc(label)}"><button type="button" class="modal-close" data-action="close-modal" aria-label="Закрыть окно">×</button>${html}</div></div>`;
     document.body.classList.add('has-modal');
     const closeButton = modalRoot.querySelector('.modal-close');
@@ -222,8 +225,18 @@
 
   function closeModal() {
     if (!modalRoot) return;
+    stopModalVideo();
     modalRoot.innerHTML = '';
     document.body.classList.remove('has-modal');
+  }
+
+  function stopModalVideo() {
+    if (!modalRoot) return;
+    modalRoot.querySelectorAll('video').forEach((video) => {
+      try { video.pause(); } catch (_) { /* игнорируем */ }
+      video.removeAttribute('src');
+      try { video.load(); } catch (_) { /* игнорируем */ }
+    });
   }
 
   function installHelpHtml() {
@@ -380,6 +393,7 @@
 
   const api = {
     clips: () => request('/api/clips', { auth: false }),
+    cinema: () => request('/api/cinema', { auth: false }),
     stats: () => request('/api/stats', { auth: false }),
     createRoom: (name, clipId = null) => request('/api/rooms', { method: 'POST', body: { name, clip_id: clipId || null }, auth: false }),
     joinRoom: (code, name) => request(`/api/rooms/${encodeURIComponent(code)}/join`, { method: 'POST', body: { name }, auth: false }),
@@ -797,10 +811,7 @@
 
   function clipMatchesCategory(clip, categoryId) {
     if (!categoryId || categoryId === 'all') return true;
-    if (categoryId === 'new') return Boolean(clip.is_new);
-    if (categoryId === 'ru') return String(clip.language || 'ru').toLowerCase().startsWith('ru');
     if (categoryId === 'open') return (clip.categories || []).includes('Открытое кино');
-    if (categoryId === 'demo') return (clip.categories || []).includes('Демо');
     if (categoryId === 'full') return clipIsFullScene(clip);
     if (categoryId.startsWith('cat:')) return (clip.categories || []).includes(categoryId.slice(4));
     return true;
@@ -809,13 +820,9 @@
   function catalogCategories() {
     const base = [
       { id: 'all', label: 'Все сцены' },
-      { id: 'new', label: 'Новинки' },
-      { id: 'ru', label: 'Русский' },
-      { id: 'open', label: 'Открытое кино' },
-      { id: 'demo', label: 'Демо' },
       { id: 'full', label: 'Полные сцены' },
     ];
-    const known = new Set(['Открытое кино', 'Демо', 'Новинки']);
+    const known = new Set(['Открытое кино', 'Новинки', 'Демо']);
     for (const clip of ui.clips) {
       for (const category of clip.categories || []) {
         if (known.has(category)) continue;
@@ -1037,6 +1044,168 @@
       </div>`, 'Сцена');
   }
 
+  /* ======================================================================
+     Онлайн-кинотека: фрагменты открытых фильмов с Internet Archive
+     ====================================================================== */
+
+  function cinemaLanguageBadge(scene) {
+    if (scene.language === 'silent') return 'НЕМ';
+    const code = String(scene.language || 'en').toLowerCase();
+    return code === 'ru' ? 'RU' : code.toUpperCase().slice(0, 3);
+  }
+
+  function cinemaLanguageLabel(scene) {
+    if (scene.language === 'silent') return 'Немое кино';
+    const code = String(scene.language || 'en').toLowerCase();
+    if (code === 'ru') return 'Русский';
+    if (code === 'en') return 'English';
+    return code.toUpperCase();
+  }
+
+  function cinemaFilteredScenes() {
+    const scenes = (ui.cinema && Array.isArray(ui.cinema.scenes)) ? ui.cinema.scenes : [];
+    if (!ui.cinemaCategory || ui.cinemaCategory === 'all') return scenes;
+    return scenes.filter((scene) => scene.category === ui.cinemaCategory);
+  }
+
+  function cinemaChipsHtml() {
+    const cinema = ui.cinema;
+    if (!cinema || !Array.isArray(cinema.categories)) return '';
+    const chips = [{ id: 'all', label: 'Все жанры', count: cinema.scenes.length }, ...cinema.categories];
+    return `<div class="category-chips" role="tablist" aria-label="Жанры кинотеки">${chips.map((item) => {
+      const active = item.id === ui.cinemaCategory;
+      return `<button type="button" class="category-chip ${active ? 'is-active' : ''}" role="tab" aria-selected="${active}" data-action="cinema-filter" data-category="${esc(item.id)}">${esc(item.label)}<span>${item.count}</span></button>`;
+    }).join('')}</div>`;
+  }
+
+  function cinemaCardHtml(scene, index) {
+    const label = `${scene.title}, ${scene.year}. ${scene.category_label}. Фрагмент ${formatDuration(scene.duration_s)}. Открыть видео с Internet Archive`;
+    return `<button type="button" class="scene-card cinema-card" data-action="cinema-play" data-cinema-id="${esc(scene.id)}" aria-label="${esc(label)}">
+      <span class="scene-thumb">
+        <span class="scene-thumb-img">
+          <img src="${esc(scene.poster_url)}" alt="" loading="lazy" decoding="async" fetchpriority="low" referrerpolicy="no-referrer">
+          <span class="cinema-thumb-fallback cinema-thumb-fallback--${index % 4}"><span>${esc(scene.category_label)}</span><strong>${esc(scene.title)}</strong></span>
+        </span>
+        <span class="scene-flag" title="${esc(cinemaLanguageLabel(scene))}">${esc(cinemaLanguageBadge(scene))}</span>
+        <span class="scene-duration">${esc(formatDuration(scene.duration_s))}</span>
+      </span>
+      <span class="scene-title">${esc(scene.title)}</span>
+      <span class="scene-meta">${esc(scene.original_title)} · ${esc(scene.year)}</span>
+      <span class="scene-extra">${esc(scene.country)} · ${esc(scene.director)}</span>
+    </button>`;
+  }
+
+  function renderCinema() {
+    const gridHost = document.getElementById('cinemaGrid');
+    if (!gridHost) return;
+    const chipsHost = document.getElementById('cinemaChips');
+    const countEl = document.getElementById('cinemaCount');
+    const cinema = ui.cinema;
+    if (!cinema || !Array.isArray(cinema.scenes) || !Array.isArray(cinema.categories)) {
+      if (chipsHost) chipsHost.innerHTML = '';
+      if (countEl) countEl.textContent = '';
+      if (gridHost.dataset.renderedKey !== 'error') {
+        gridHost.dataset.renderedKey = 'error';
+        gridHost.innerHTML = '<div class="empty scene-empty"><strong>Кинотека временно недоступна</strong><p>Не удалось получить каталог открытых фильмов. Обнови страницу чуть позже — сцены для дубляжа продолжают работать.</p></div>';
+      }
+      return;
+    }
+    if (ui.cinemaCategory !== 'all' && !cinema.categories.some((item) => item.id === ui.cinemaCategory)) {
+      ui.cinemaCategory = 'all';
+    }
+    if (chipsHost) chipsHost.innerHTML = cinemaChipsHtml();
+    const scenes = cinemaFilteredScenes();
+    if (countEl) countEl.textContent = `${scenes.length} ${plural(scenes.length, ['сцена', 'сцены', 'сцен'])}`;
+    const key = `${ui.cinemaCategory}:${cinema.scenes.length}`;
+    if (gridHost.dataset.renderedKey === key) return;
+    gridHost.dataset.renderedKey = key;
+    if (!scenes.length) {
+      gridHost.innerHTML = '<div class="empty scene-empty"><strong>В этом жанре пока нет сцен</strong><p>Выбери другой жанр или «Все жанры».</p></div>';
+      return;
+    }
+    gridHost.innerHTML = `<div class="scene-grid cinema-grid">${scenes.map((scene, index) => cinemaCardHtml(scene, index)).join('')}</div>`;
+    gridHost.querySelectorAll('.cinema-card img').forEach((img) => {
+      img.addEventListener('error', () => {
+        const holder = img.closest('.scene-thumb-img');
+        if (holder) holder.classList.add('is-fallback');
+      }, { once: true });
+    });
+  }
+
+  function setupCinemaPlayer(scene) {
+    const video = document.getElementById('cinemaVideo');
+    if (!video) return;
+    const status = document.getElementById('cinemaVideoStatus');
+    const start = Number(scene.start_s) || 0;
+    const end = Number(scene.end_s) || start + Number(scene.duration_s || 0);
+    const setStatus = (text, isError = false) => {
+      if (!status) return;
+      status.textContent = text;
+      status.classList.toggle('is-error', isError);
+    };
+    setStatus('Загружаем фрагмент с Internet Archive…');
+    const slowTimer = window.setTimeout(() => {
+      if (video.isConnected && video.readyState < 1 && !video.error) {
+        setStatus('Площадка отвечает медленно. Можно подождать ещё немного или открыть фильм на Internet Archive по ссылке ниже.');
+      }
+    }, 12000);
+    video.addEventListener('loadedmetadata', () => {
+      window.clearTimeout(slowTimer);
+      const limit = Number.isFinite(video.duration) ? Math.max(0, video.duration - 1) : start;
+      const target = Math.min(start, limit);
+      try { video.currentTime = target; } catch (_) { /* дождёмся следующего события */ }
+      setStatus(`Фрагмент ${formatTimecode(start)}–${formatTimecode(end)}. Запускаем воспроизведение…`);
+      const attempt = video.play();
+      if (attempt && typeof attempt.catch === 'function') {
+        attempt.catch(() => {
+          setStatus(`Видео загружено. Нажми ▶, чтобы включить фрагмент ${formatTimecode(start)}–${formatTimecode(end)}.`);
+        });
+      }
+    });
+    video.addEventListener('playing', () => {
+      setStatus(`Идёт фрагмент ${formatTimecode(start)}–${formatTimecode(end)} · источник: Internet Archive`);
+    });
+    video.addEventListener('play', () => {
+      if (Number.isFinite(video.duration) && video.currentTime >= end - 0.2) {
+        try { video.currentTime = start; } catch (_) { /* пользователь может перемотать вручную */ }
+      }
+    });
+    video.addEventListener('timeupdate', () => {
+      if (video.currentTime >= end - 0.05) {
+        video.pause();
+        setStatus('Фрагмент завершён. Полный фильм можно открыть на Internet Archive по ссылке ниже.');
+      }
+    });
+    video.addEventListener('error', () => {
+      window.clearTimeout(slowTimer);
+      setStatus('Не удалось загрузить видео с площадки. Проверь соединение или открой фильм на Internet Archive по ссылке ниже.', true);
+    });
+    video.src = scene.video_url;
+    video.load();
+  }
+
+  function openCinemaScene(sceneId) {
+    const cinema = ui.cinema;
+    const scene = cinema && Array.isArray(cinema.scenes) ? cinema.scenes.find((item) => item.id === sceneId) : null;
+    if (!scene) {
+      toast('Не удалось найти эту сцену в кинотеке. Обнови страницу.', 'error');
+      return;
+    }
+    openModal(`
+      <div class="scene-preview-modal cinema-modal">
+        <p class="eyebrow">Кинотека · ${esc(scene.category_label)} · ${esc(scene.license)}</p>
+        <h2>${esc(scene.title)} <span class="cinema-year">${esc(scene.year)}</span></h2>
+        <p class="cinema-original">${esc(scene.original_title)} · ${esc(scene.country)} · реж. ${esc(scene.director)}</p>
+        <video id="cinemaVideo" class="scene-preview-video" controls playsinline preload="metadata" poster="${esc(scene.poster_url)}" data-start="${esc(scene.start_s)}" data-end="${esc(scene.end_s)}"></video>
+        <p class="cinema-video-status" id="cinemaVideoStatus" role="status" aria-live="polite"></p>
+        <p class="card-lead">${esc(scene.description)}</p>
+        <div class="scene-preview-meta"><span>${esc(cinemaLanguageLabel(scene))}</span><span>${esc(scene.license)}</span><span>${esc(formatTimecode(scene.start_s))}–${esc(formatTimecode(scene.end_s))}</span><span>${esc(formatDuration(scene.duration_s))}</span></div>
+        <p class="scene-preview-credit">Фрагмент открытого фильма. Видео загружается напрямую с Internet Archive. · <a href="${esc(scene.source_url)}" target="_blank" rel="noopener noreferrer">Открыть фильм на Internet Archive</a></p>
+        <p class="cinema-modal-note">Это просмотр фильма из открытой кинотеки. Чтобы озвучить сцену с друзьями, выбери сцену для дубляжа на главной.</p>
+      </div>`, 'Кинотека');
+    setupCinemaPlayer(scene);
+  }
+
   function legacyEntryTemplate() {
     const name = localStorage.getItem(NAME_KEY) || '';
     const unsafe = !window.isSecureContext;
@@ -1144,7 +1313,7 @@
             <span class="live-pill" data-live-pill><i aria-hidden="true"></i><span data-live-label>${esc(livePillText())}</span></span>
           </div>
           <h1 id="homeHeadline" class="home-headline">Сегодня есть<br><em>новая сцена.</em></h1>
-          <p class="home-lead">Выбери сцену, позови друзей по коду — и озвучьте её по репликам. У каждого своя кнопка записи и свой микрофон.</p>
+          <p class="home-lead">Выбери сцену, позови друзей по коду — и озвучьте её по репликам. А в открытой кинотеке ниже — 50 фрагментов классики для вдохновения.</p>
         </section>
 
         <div id="entryFeatured" class="home-featured"></div>
@@ -1174,6 +1343,17 @@
             <span class="pill" id="entryCatalogCount"></span>
           </div>
           <div id="entryCatalog"></div>
+        </section>
+
+        <section class="home-section cinema-section" id="cinemaSection" aria-labelledby="cinemaTitle">
+          <div class="home-section-head">
+            <div><p class="section-kicker">КИНОТЕКА · INTERNET ARCHIVE</p><h2 id="cinemaTitle">Открытое кино по жанрам</h2></div>
+            <span class="pill" id="cinemaCount"></span>
+          </div>
+          <p class="cinema-lead">По 10 открытых фильмов в каждом жанре. Нажми на карточку — видео загрузится с Internet Archive и откроется в плеере.</p>
+          <div class="library-filter" id="cinemaChips"></div>
+          <div id="cinemaGrid"></div>
+          <p class="cinema-footnote">Общественное достояние и CC0 по данным Internet Archive. Фрагменты предназначены для просмотра; для озвучки выбери сцену выше.</p>
         </section>
 
         <section class="card entry-card home-entry-card" id="entryCard" aria-labelledby="entryTitle">
@@ -1241,6 +1421,7 @@
       errorBox.textContent = ui.entryError || '';
     }
     renderEntryCatalog();
+    renderCinema();
     syncInstallButtons();
   }
 
@@ -4387,6 +4568,13 @@
         ui.catalogCategory = element.dataset.category || 'all';
         renderEntryCatalog();
         break;
+      case 'cinema-filter':
+        ui.cinemaCategory = element.dataset.category || 'all';
+        renderCinema();
+        break;
+      case 'cinema-play':
+        openCinemaScene(element.dataset.cinemaId || '');
+        break;
       case 'lobby-catalog-filter':
         ui.catalogCategory = element.dataset.category || 'all';
         patchLobbyView();
@@ -4573,9 +4761,14 @@
     initInstallPrompt();
     registerServiceWorker();
     try {
-      const [clipsPayload, statsPayload] = await Promise.all([api.clips(), api.stats().catch(() => null)]);
+      const [clipsPayload, statsPayload, cinemaPayload] = await Promise.all([
+        api.clips(),
+        api.stats().catch(() => null),
+        api.cinema().catch(() => null),
+      ]);
       ui.clips = Array.isArray(clipsPayload.clips) ? clipsPayload.clips : [];
       ui.stats = statsPayload || null;
+      ui.cinema = cinemaPayload && Array.isArray(cinemaPayload.scenes) ? cinemaPayload : null;
     } catch (error) {
       ui.entryError = 'Не удалось загрузить библиотеку клипов. Проверь, что сервер запущен, и обнови страницу.';
     }

@@ -20,6 +20,7 @@ from starlette.exceptions import HTTPException as StarletteHTTPException
 from starlette.middleware.cors import CORSMiddleware
 
 from . import __version__
+from .cinema import load_cinema
 from .clips import ClipCatalog
 from .config import Settings
 from .db import Database
@@ -187,6 +188,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         settings.clips_dir,
         probe=lambda path: probe_video(path, settings.resolve_tool("ffprobe")),
     )
+    cinema = load_cinema()
     database = Database(settings.db_path)
     store = GameStore(database, settings, catalog)
     realtime = Realtime(store)
@@ -450,6 +452,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
             "version": __version__,
             "server_time_ms": now_ms(),
             "clips": len(catalog),
+            "cinema_scenes": cinema["total"],
             "ffmpeg_available": settings.resolve_tool("ffmpeg") is not None,
             "ffprobe_available": settings.resolve_tool("ffprobe") is not None,
         }
@@ -458,10 +461,15 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     async def list_clips() -> dict[str, Any]:
         return {"clips": catalog.list_public(), "server_time_ms": now_ms()}
 
+    @app.get("/api/cinema")
+    async def list_cinema() -> dict[str, Any]:
+        """Онлайн-кинотека: фрагменты открытых фильмов, видео грузится с archive.org."""
+        return cinema
+
     @app.get("/api/stats")
     async def catalog_stats() -> dict[str, Any]:
         stats = await asyncio.to_thread(store.room_stats)
-        return {**stats, "clips": len(catalog), "server_time_ms": now_ms()}
+        return {**stats, "clips": len(catalog), "cinema_scenes": cinema["total"], "server_time_ms": now_ms()}
 
     # -------------------------------------------------------------------- комнаты
     @app.post("/api/rooms", status_code=201)
