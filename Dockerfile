@@ -22,6 +22,11 @@ COPY clips ./clips
 COPY run.py ./
 COPY docker-entrypoint.sh /usr/local/bin/docker-entrypoint.sh
 
+# Заранее нарезаем куски реплик для полных сцен (recording_mode == "cue").
+# На бесплатном Render с 0.1 CPU нарезка «на лету» занимает минуты; готовые
+# куски лежат в образе, entrypoint копирует их в каталог данных.
+RUN python -m app.prebuild_reels /app/reels
+
 # Непривилегированный пользователь, от которого работает сам сервер (uid 10001).
 # Entrypoint запускается от root только чтобы подготовить права на /data,
 # затем через setpriv понижает права до appuser.

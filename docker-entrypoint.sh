@@ -32,6 +32,11 @@ if [ -d /app/clips ] && [ "$CLIPS_DIR" != "/app/clips" ]; then
     cp -rn /app/clips/. "$CLIPS_DIR/" 2>/dev/null || true
 fi
 
+# Готовые куски реплик, нарезанные при сборке образа, докладываются в каталог данных.
+if [ -d /app/reels ]; then
+    cp -rn /app/reels/. "$DATA_DIR/reels/" 2>/dev/null || true
+fi
+
 if [ "$(id -u)" = "0" ]; then
     # Том может быть создан Docker как root — отдаём его appuser (uid/gid 10001),
     # затем сразу понижаем права для процесса Uvicorn.
