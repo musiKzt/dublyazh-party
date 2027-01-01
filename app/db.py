@@ -59,6 +59,7 @@ CREATE TABLE IF NOT EXISTS recordings (
     mime TEXT NOT NULL,
     duration_s REAL NOT NULL,
     size_bytes INTEGER NOT NULL,
+    effect TEXT NOT NULL DEFAULT 'none',
     created_at_ms INTEGER NOT NULL
 );
 CREATE INDEX IF NOT EXISTS idx_recordings_room_round ON recordings(room_code, round);
@@ -75,6 +76,7 @@ CREATE TABLE IF NOT EXISTS cue_recordings (
     mime TEXT NOT NULL,
     duration_s REAL NOT NULL,
     size_bytes INTEGER NOT NULL,
+    effect TEXT NOT NULL DEFAULT 'none',
     created_at_ms INTEGER NOT NULL,
     UNIQUE(role_id, cue_index)
 );
@@ -118,6 +120,11 @@ class Database:
             role_columns = {row["name"] for row in connection.execute("PRAGMA table_info(roles)").fetchall()}
             if "lines_json" not in role_columns:
                 connection.execute("ALTER TABLE roles ADD COLUMN lines_json TEXT")
+            # Мягкая миграция баз, созданных до появления голосовых эффектов.
+            for table in ("recordings", "cue_recordings"):
+                columns = {row["name"] for row in connection.execute(f"PRAGMA table_info({table})").fetchall()}
+                if "effect" not in columns:
+                    connection.execute(f"ALTER TABLE {table} ADD COLUMN effect TEXT NOT NULL DEFAULT 'none'")
             connection.commit()
         finally:
             connection.close()

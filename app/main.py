@@ -20,10 +20,12 @@ from starlette.exceptions import HTTPException as StarletteHTTPException
 from starlette.middleware.cors import CORSMiddleware
 
 from . import __version__
+from .cinema_dub import CinemaDubError, prepare_cinema_clip
 from .cinema import load_cinema
 from .clips import ClipCatalog
 from .config import Settings
 from .db import Database
+from .effects import EffectError, normalize_effect
 from .mixer import MixError, probe_audio, probe_video, run_mix
 from .realtime import Realtime
 from .reels import ReelError, ensure_cue_clips
@@ -187,6 +189,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     catalog = ClipCatalog(
         settings.clips_dir,
         probe=lambda path: probe_video(path, settings.resolve_tool("ffprobe")),
+        runtime_dir=settings.cinema_clips_dir,
     )
     cinema = load_cinema()
     database = Database(settings.db_path)
@@ -466,6 +469,18 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         """Онлайн-кинотека: фрагменты открытых фильмов, видео грузится с archive.org."""
         return cinema
 
+    @app.post("/api/cinema/{scene_id}/dub")
+    async def prepare_cinema_dubbing(scene_id: str) -> dict[str, Any]:
+        """Готовит выбранный фрагмент кинотеки как сцену для свободного дубляжа."""
+        if not any(scene.get("id") == scene_id for scene in cinema.get("scenes", [])):
+            raise GameError(404, "Сцена из кинотеки не найдена. Обнови страницу.", "scene_not_found")
+        try:
+            prepared = await asyncio.to_thread(prepare_cinema_clip, settings, cinema, scene_id)
+        except CinemaDubError as exc:
+            logger.error("Не удалось подготовить сцену кинотеки %s: %s", scene_id, exc.technical)
+            raise GameError(502, exc.user_message, "cinema_dub_failed") from exc
+        return {"ok": True, **prepared}
+
     @app.get("/api/stats")
     async def catalog_stats() -> dict[str, Any]:
         stats = await asyncio.to_thread(store.room_stats)
@@ -553,8 +568,13 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         role_id: str = Form(...),
         file: UploadFile = File(...),
         cue_index: int | None = Form(default=None),
+        effect: str = Form(default="none"),
     ) -> dict[str, Any]:
         player_id, token = _client_auth(request)
+        try:
+            effect_id = normalize_effect(effect)
+        except EffectError as exc:
+            raise GameError(400, "Неизвестный эффект голоса. Выбери один из предложенных.", "bad_effect") from exc
         mime_raw = (file.content_type or "").split(";")[0].strip().lower()
         extension = ALLOWED_UPLOADS.get(mime_raw)
         if extension is None:
@@ -665,6 +685,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
                     probe["duration_s"],
                     size_bytes,
                     settings.auto_mix,
+                    effect_id,
                 )
             else:
                 saved = await asyncio.to_thread(
@@ -678,6 +699,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
                     probe["duration_s"],
                     size_bytes,
                     settings.auto_mix,
+                    effect_id,
                 )
             old_file = saved["old_file_path"]
             if old_file and old_file != relative_path:
@@ -881,6 +903,15 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         if not CLIP_MEDIA_RE.fullmatch(filename):
             raise StarletteHTTPException(status_code=404)
         path = _safe_media_path(settings.clips_dir, filename)
+        if path is None:
+            raise StarletteHTTPException(status_code=404)
+        return FileResponse(path)
+
+    @app.get("/media/cinema-clips/{filename:path}", include_in_schema=False)
+    async def media_cinema_clip(filename: str) -> FileResponse:
+        if not CLIP_MEDIA_RE.fullmatch(filename):
+            raise StarletteHTTPException(status_code=404)
+        path = _safe_media_path(settings.cinema_clips_dir, filename)
         if path is None:
             raise StarletteHTTPException(status_code=404)
         return FileResponse(path)

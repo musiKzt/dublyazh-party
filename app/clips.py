@@ -38,11 +38,18 @@ class ClipCatalog:
     или просто списком ролей. Недостающие длительность и размеры берутся из ffprobe.
     """
 
-    def __init__(self, clips_dir: Path, probe: Callable[[Path], dict[str, Any] | None] | None = None):
+    def __init__(
+        self,
+        clips_dir: Path,
+        probe: Callable[[Path], dict[str, Any] | None] | None = None,
+        runtime_dir: Path | None = None,
+    ):
         self.clips_dir = Path(clips_dir)
+        self.runtime_dir = Path(runtime_dir) if runtime_dir is not None else None
         self._probe = probe
         self._lock = threading.RLock()
         self._items: dict[str, dict[str, Any]] = {}
+        self._runtime_items: dict[str, dict[str, Any]] = {}
         self._signatures: dict[str, tuple[Any, ...]] = {}
 
     @staticmethod
@@ -55,45 +62,61 @@ class ClipCatalog:
 
     def refresh(self) -> None:
         with self._lock:
-            if not self.clips_dir.exists():
-                self._items = {}
-                self._signatures = {}
-                return
-            current: dict[str, dict[str, Any]] = {}
-            signatures: dict[str, tuple[Any, ...]] = {}
-            for json_path in sorted(self.clips_dir.glob("*.json")):
-                clip_id = json_path.stem
-                video_path = self.clips_dir / f"{clip_id}.mp4"
-                if not video_path.exists():
-                    logger.warning(INVALID_CLIP_MESSAGE.format(name=clip_id, reason="рядом нет MP4-файла с тем же именем"))
+            builtin_items, builtin_signatures = self._scan_dir(self.clips_dir, runtime=False)
+            if self.runtime_dir is not None:
+                runtime_items, runtime_signatures = self._scan_dir(self.runtime_dir, runtime=True)
+            else:
+                runtime_items, runtime_signatures = {}, {}
+            self._items = builtin_items
+            self._runtime_items = runtime_items
+            self._signatures = {**builtin_signatures, **runtime_signatures}
+
+    def _scan_dir(self, directory: Path, *, runtime: bool) -> tuple[dict[str, dict[str, Any]], dict[str, tuple[Any, ...]]]:
+        if not directory.exists():
+            return {}, {}
+        cache = self._runtime_items if runtime else self._items
+        current: dict[str, dict[str, Any]] = {}
+        signatures: dict[str, tuple[Any, ...]] = {}
+        for json_path in sorted(directory.glob("*.json")):
+            clip_id = json_path.stem
+            if runtime and not clip_id.startswith("cinema-"):
+                continue
+            cache_key = ("runtime:" if runtime else "clip:") + clip_id
+            video_path = directory / f"{clip_id}.mp4"
+            if not video_path.exists():
+                logger.warning(INVALID_CLIP_MESSAGE.format(name=clip_id, reason="рядом нет MP4-файла с тем же именем"))
+                continue
+            try:
+                json_stat = json_path.stat()
+                video_stat = video_path.stat()
+                thumbnail_path = self._thumbnail_path(directory, clip_id)
+                thumbnail_stat = thumbnail_path.stat() if thumbnail_path is not None else None
+                signature = (
+                    (json_stat.st_mtime_ns, json_stat.st_size),
+                    (video_stat.st_mtime_ns, video_stat.st_size),
+                    (thumbnail_stat.st_mtime_ns, thumbnail_stat.st_size) if thumbnail_stat is not None else None,
+                )
+                if cache_key in self._signatures and self._signatures[cache_key] == signature and clip_id in cache:
+                    current[clip_id] = cache[clip_id]
+                    signatures[cache_key] = signature
                     continue
-                try:
-                    json_stat = json_path.stat()
-                    video_stat = video_path.stat()
-                    thumbnail_path = self._thumbnail_path(self.clips_dir, clip_id)
-                    thumbnail_stat = thumbnail_path.stat() if thumbnail_path is not None else None
-                    signature = (
-                        (json_stat.st_mtime_ns, json_stat.st_size),
-                        (video_stat.st_mtime_ns, video_stat.st_size),
-                        (thumbnail_stat.st_mtime_ns, thumbnail_stat.st_size) if thumbnail_stat is not None else None,
-                    )
-                    if clip_id in self._signatures and self._signatures[clip_id] == signature and clip_id in self._items:
-                        current[clip_id] = self._items[clip_id]
-                        signatures[clip_id] = signature
-                        continue
-                    payload = json.loads(json_path.read_text(encoding="utf-8-sig"))
-                    if isinstance(payload, list):
-                        payload = {"roles": payload}
-                    if not isinstance(payload, dict):
-                        raise ValueError("JSON должен быть объектом или списком ролей")
-                    probed = self._probe(video_path) if self._probe else None
-                    metadata = self._validate(clip_id, video_path, payload, probed)
-                    current[clip_id] = metadata
-                    signatures[clip_id] = signature
-                except Exception as exc:  # noqa: BLE001 - один плохой клип не должен ломать каталог
-                    logger.warning(INVALID_CLIP_MESSAGE.format(name=clip_id, reason=exc))
-            self._items = current
-            self._signatures = signatures
+                payload = json.loads(json_path.read_text(encoding="utf-8-sig"))
+                if isinstance(payload, list):
+                    payload = {"roles": payload}
+                if not isinstance(payload, dict):
+                    raise ValueError("JSON должен быть объектом или списком ролей")
+                probed = self._probe(video_path) if self._probe else None
+                metadata = self._validate(clip_id, video_path, payload, probed)
+                if runtime:
+                    metadata["video_url"] = f"/media/cinema-clips/{quote(video_path.name)}"
+                    if thumbnail_path is not None:
+                        metadata["thumbnail_url"] = f"/media/cinema-clips/{quote(thumbnail_path.name)}"
+                    metadata["runtime"] = True
+                current[clip_id] = metadata
+                signatures[cache_key] = signature
+            except Exception as exc:  # noqa: BLE001 - один плохой клип не должен ломать каталог
+                logger.warning(INVALID_CLIP_MESSAGE.format(name=clip_id, reason=exc))
+        return current, signatures
 
     @staticmethod
     def _normalize_cues(raw_role: dict[str, Any], role_name: str, duration: float) -> list[dict[str, Any]]:
@@ -225,6 +248,8 @@ class ClipCatalog:
             categories = ["Открытое кино", "Новинки"] if credit else []
         language = str(payload.get("language") or "ru").strip()[:16] or "ru"
         is_new = bool(payload.get("is_new")) if "is_new" in payload else bool(credit)
+        improv_only = bool(payload.get("improv_only"))
+        native_canvas = bool(payload.get("native_canvas"))
         thumbnail = ClipCatalog._thumbnail_path(video_path.parent, clip_id)
         return {
             "id": clip_id,
@@ -240,6 +265,8 @@ class ClipCatalog:
             "categories": categories,
             "language": language,
             "is_new": is_new,
+            "improv_only": improv_only,
+            "native_canvas": native_canvas,
             "video_path": str(video_path),
             "video_url": f"/media/clips/{quote(video_path.name)}",
             "thumbnail_url": f"/media/clips/{quote(thumbnail.name)}" if thumbnail is not None else None,
@@ -256,6 +283,8 @@ class ClipCatalog:
         self.refresh()
         with self._lock:
             item = self._items.get(clip_id)
+            if item is None:
+                item = self._runtime_items.get(clip_id)
             return dict(item) if item else None
 
     @staticmethod
@@ -274,6 +303,8 @@ class ClipCatalog:
             "categories": list(item.get("categories", [])),
             "language": item.get("language", "ru"),
             "is_new": bool(item.get("is_new")),
+            "improv_only": bool(item.get("improv_only")),
+            "native_canvas": bool(item.get("native_canvas")),
             "roles": [
                 {
                     **role,

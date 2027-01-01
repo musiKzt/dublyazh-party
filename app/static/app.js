@@ -20,6 +20,32 @@
   const COUNTDOWN_STEP_MS = 800;
   const API_TIMEOUT_MS = 20000;
   const UPLOAD_TIMEOUT_MS = 60000;
+  const VOICE_EFFECT_STORAGE_KEY = 'dp.voiceEffect.v1';
+  const VOICE_EFFECTS = [
+    { id: 'none', label: 'Обычный', icon: '🎙', description: 'Твой голос без изменений.' },
+    { id: 'robot', label: 'Робот', icon: '🤖', description: 'Металлический механический голос с лёгким эхом.' },
+    { id: 'helium', label: 'Гелий', icon: '🎈', description: 'Высокий смешной голос.' },
+    { id: 'demon', label: 'Демон', icon: '😈', description: 'Низкий тяжёлый голос.' },
+    { id: 'echo', label: 'Эхо', icon: '🌀', description: 'Голос повторяется с задержкой.' },
+    { id: 'telephone', label: 'Телефон', icon: '☎', description: 'Голос из старой телефонной трубки.' },
+  ];
+
+  function voiceEffectMeta(effectId) {
+    return VOICE_EFFECTS.find((item) => item.id === effectId) || VOICE_EFFECTS[0];
+  }
+
+  function loadVoiceEffect() {
+    try {
+      const saved = localStorage.getItem(VOICE_EFFECT_STORAGE_KEY);
+      return VOICE_EFFECTS.some((item) => item.id === saved) ? saved : 'none';
+    } catch (_) {
+      return 'none';
+    }
+  }
+
+  function saveVoiceEffect(effectId) {
+    try { localStorage.setItem(VOICE_EFFECT_STORAGE_KEY, effectId); } catch (_) { /* не критично */ }
+  }
 
   class ApiError extends Error {
     constructor(message, status = 0, code = 'error') {
@@ -53,6 +79,7 @@
       cueSegmentsKey: null,
       cueAudio: null,
       cueAudioRaf: 0,
+      effect: loadVoiceEffect(),
     };
   }
 
@@ -94,6 +121,9 @@
     catalogCategory: 'all',
     cinema: null,
     cinemaCategory: 'comedy',
+    cinemaPickerCategory: 'comedy',
+    cinemaDubbingClip: null,
+    cinemaBusy: false,
     preferredClipId: null,
     stats: null,
     manualMode: false,
@@ -394,6 +424,7 @@
   const api = {
     clips: () => request('/api/clips', { auth: false }),
     cinema: () => request('/api/cinema', { auth: false }),
+    cinemaDub: (sceneId) => request(`/api/cinema/${encodeURIComponent(sceneId)}/dub`, { method: 'POST', body: {}, auth: false, timeout: 240000 }),
     stats: () => request('/api/stats', { auth: false }),
     createRoom: (name, clipId = null) => request('/api/rooms', { method: 'POST', body: { name, clip_id: clipId || null }, auth: false }),
     joinRoom: (code, name) => request(`/api/rooms/${encodeURIComponent(code)}/join`, { method: 'POST', body: { name }, auth: false }),
@@ -409,11 +440,12 @@
     vote: (targetId) => request(roomPath('/vote'), { method: 'POST', body: { target_player_id: targetId } }),
     finishVoting: () => request(roomPath('/voting/finish'), { method: 'POST' }),
     nextRound: () => request(roomPath('/next-round'), { method: 'POST' }),
-    upload: (roleId, blob, filename, cueIndex = null) => {
+    upload: (roleId, blob, filename, cueIndex = null, effect = 'none') => {
       const form = new FormData();
       form.append('role_id', roleId);
       form.append('file', blob, filename);
       if (cueIndex !== null && cueIndex !== undefined) form.append('cue_index', String(cueIndex));
+      form.append('effect', effect || 'none');
       return request(roomPath('/upload'), { method: 'POST', body: form, timeout: UPLOAD_TIMEOUT_MS });
     },
   };
@@ -959,7 +991,11 @@
   function syncEntryPicked() {
     const pickedEl = document.getElementById('entryPicked');
     if (!pickedEl) return;
-    const clip = ui.clips.find((item) => item.id === ui.preferredClipId);
+    const localClip = ui.clips.find((item) => item.id === ui.preferredClipId);
+    const cinemaClip = ui.cinemaDubbingClip && ui.cinemaDubbingClip.id === ui.preferredClipId
+      ? { id: ui.cinemaDubbingClip.id, title: ui.cinemaDubbingClip.title }
+      : null;
+    const clip = localClip || cinemaClip;
     if (clip) {
       pickedEl.hidden = false;
       pickedEl.innerHTML = `<span>Выбрана сцена: <strong>${esc(clip.title)}</strong></span><button type="button" class="chip-clear" data-action="clear-preferred">Сбросить</button>`;
@@ -1007,6 +1043,7 @@
     const clip = ui.clips.find((item) => item.id === clipId);
     if (!clip) return;
     ui.preferredClipId = clipId;
+    ui.cinemaDubbingClip = null;
     ui.entryError = '';
     renderEntryCatalog();
     const form = document.getElementById('entryForm');
@@ -1025,6 +1062,28 @@
     toast(options.autoCreate
       ? 'Введи имя — и комната откроется с выбранной сценой.'
       : `Сцена «${clip.title}» будет в новой комнате. Введи имя и нажми «Создать комнату».`, 'info', 3800);
+  }
+
+  function pickCinemaDubbingClip(clipId, title, options = {}) {
+    if (!clipId) return;
+    ui.preferredClipId = clipId;
+    ui.cinemaDubbingClip = { id: clipId, title: title || 'Сцена из кинотеки' };
+    ui.entryError = '';
+    renderEntryCatalog();
+    const form = document.getElementById('entryForm');
+    const nameInput = document.getElementById('nameInput');
+    if (!form || !nameInput) return;
+    if (!String(nameInput.value || '').trim()) {
+      try { nameInput.value = localStorage.getItem(NAME_KEY) || ''; } catch (_) { /* игнорируем */ }
+    }
+    if (options.autoCreate && String(nameInput.value || '').trim()) {
+      setEntryError('');
+      form.requestSubmit();
+      return;
+    }
+    try { form.scrollIntoView({ behavior: 'smooth', block: 'center' }); } catch (_) { /* игнорируем */ }
+    try { nameInput.focus({ preventScroll: true }); } catch (_) { /* игнорируем */ }
+    toast(`Сцена «${title}» готова к дубляжу. Введи имя и нажми «Создать комнату».`, 'info', 4200);
   }
 
   function openScenePreview(clipId) {
@@ -1191,6 +1250,9 @@
       toast('Не удалось найти эту сцену в кинотеке. Обнови страницу.', 'error');
       return;
     }
+    const inLobby = Boolean(ui.session && ui.state && ui.state.state === 'lobby');
+    const canDub = !inLobby || isHost();
+    const dubLabel = inLobby ? (canDub ? 'Выбрать для дубляжа' : 'Сцену выбирает хост') : 'Озвучить фрагмент';
     openModal(`
       <div class="scene-preview-modal cinema-modal">
         <p class="eyebrow">Кинотека · ${esc(scene.category_label)} · ${esc(scene.license)}</p>
@@ -1201,9 +1263,52 @@
         <p class="card-lead">${esc(scene.description)}</p>
         <div class="scene-preview-meta"><span>${esc(cinemaLanguageLabel(scene))}</span><span>${esc(scene.license)}</span><span>${esc(formatTimecode(scene.start_s))}–${esc(formatTimecode(scene.end_s))}</span><span>${esc(formatDuration(scene.duration_s))}</span></div>
         <p class="scene-preview-credit">Фрагмент открытого фильма. Видео загружается напрямую с Internet Archive. · <a href="${esc(scene.source_url)}" target="_blank" rel="noopener noreferrer">Открыть фильм на Internet Archive</a></p>
-        <p class="cinema-modal-note">Это просмотр фильма из открытой кинотеки. Чтобы озвучить сцену с друзьями, выбери сцену для дубляжа на главной.</p>
+        <p class="cinema-dub-note">Можно озвучить этот фрагмент: 3 роли, ~2 минуты, свободная импровизация — реплики придумываете сами. Сервер один раз подготовит видеофрагмент для записи.</p>
+        <button type="button" class="feature-voice-btn cinema-dub-btn" data-action="cinema-dub" data-cinema-id="${esc(scene.id)}" ${canDub ? '' : 'disabled'}><span aria-hidden="true">🎙</span><span>${dubLabel}</span></button>
+        <p class="cinema-dub-status" id="cinemaDubStatus" role="status" aria-live="polite"></p>
       </div>`, 'Кинотека');
     setupCinemaPlayer(scene);
+  }
+
+  async function actionCinemaDub(element) {
+    if (ui.cinemaBusy) return;
+    const sceneId = element.dataset.cinemaId || '';
+    const inLobby = Boolean(ui.session && ui.state && ui.state.state === 'lobby');
+    if (inLobby && !isHost()) {
+      toast('Сцену для дубляжа выбирает хост комнаты.', 'info', 3200);
+      return;
+    }
+    const statusEl = document.getElementById('cinemaDubStatus');
+    const originalHtml = element.innerHTML;
+    const setStatus = (text, isError = false) => {
+      if (!statusEl) return;
+      statusEl.textContent = text;
+      statusEl.classList.toggle('is-error', isError);
+    };
+    ui.cinemaBusy = true;
+    element.disabled = true;
+    element.innerHTML = '<span aria-hidden="true">⏳</span><span>Готовим фрагмент…</span>';
+    setStatus('Загружаем двухминутный фрагмент с Internet Archive и готовим видео для записи. Это может занять до минуты…');
+    try {
+      const prepared = await api.cinemaDub(sceneId);
+      if (inLobby) {
+        const payload = await api.settings({ clip_id: prepared.clip_id });
+        applyResponse(payload);
+        closeModal();
+        toast(`Сцена «${prepared.title}» выбрана для дубляжа. Это свободная импровизация: текст ролей придумывают игроки.`, 'success', 4600);
+      } else {
+        closeModal();
+        pickCinemaDubbingClip(prepared.clip_id, prepared.title, { autoCreate: true });
+      }
+    } catch (error) {
+      const message = error && error.message ? error.message : 'Не удалось подготовить фрагмент. Попробуй ещё раз.';
+      setStatus(message, true);
+      element.disabled = false;
+      element.innerHTML = originalHtml;
+      toast(message, 'error', 5000);
+    } finally {
+      ui.cinemaBusy = false;
+    }
   }
 
   function legacyEntryTemplate() {
@@ -1723,6 +1828,7 @@
   function lobbyHostCardHtml() {
     const s = ui.state;
     const subtitlesOn = Boolean(s.subtitles) && !s.improv;
+    const improvOnly = Boolean(s.clip && s.clip.improv_only);
     const startAllowed = Boolean(s.all_assigned && s.roles.length);
     return `
       <section class="card host-card" aria-labelledby="hostTitle">
@@ -1732,8 +1838,8 @@
             <span class="switch-copy"><strong>Вшить субтитры в микс</strong><small>${s.improv ? 'В импровизации субтитры не вшиваются — сначала выключи её.' : 'На финальном видео появится текст, который должен был звучать, по таймкоду.'}</small></span>
             <span class="switch-ui" aria-hidden="true"><i></i></span>
           </button>
-          <button type="button" class="switch-row ${s.improv ? 'is-on' : ''}" role="switch" aria-checked="${Boolean(s.improv)}" data-action="toggle-improv">
-            <span class="switch-copy"><strong>Без текста (импровизация)</strong><small>Игроки увидят только «кто ты» и когда говорить. Реплики придумывают сами.</small></span>
+          <button type="button" class="switch-row ${s.improv ? 'is-on' : ''}" role="switch" aria-checked="${Boolean(s.improv)}" data-action="toggle-improv" ${improvOnly ? 'disabled' : ''}>
+            <span class="switch-copy"><strong>${improvOnly ? 'Свободная импровизация' : 'Без текста (импровизация)'}</strong><small>${improvOnly ? 'Для сцены из кинотеки готового сценария нет: реплики придумываются сами.' : 'Игроки увидят только «кто ты» и когда говорить. Реплики придумывают сами.'}</small></span>
             <span class="switch-ui" aria-hidden="true"><i></i></span>
           </button>
         </div>
@@ -1831,6 +1937,8 @@
                 <div><p class="eyebrow">Библиотека</p><h2 id="libraryTitle">${host ? 'Выбери клип' : 'Клип раунда'}</h2></div>
                 <span class="pill">${catalogFilteredClips().length} из ${ui.clips.length}</span>
               </div>
+              ${host ? '<div class="library-cinema-row"><button type="button" class="btn btn-secondary btn-sm" data-action="open-cinema-picker"><span aria-hidden="true">🎬</span> Выбрать из кинотеки</button><span class="hint">10 сцен в каждом жанре · свободный дубляж</span></div>' : ''}
+              ${s.clip && s.clip.improv_only ? `<div class="cinema-selected-note"><strong>Выбрана сцена из кинотеки:</strong> ${esc(s.clip.title)} · роли озвучивают сцену свободно, без готового текста.</div>` : ''}
               <div class="library-filter">${catalogChipsHtml('lobby-catalog-filter')}</div>
               ${lobbyClipCardsHtml()}
               <p class="hint">${host ? 'Клип можно сменить до старта записи — назначенные роли при этом сбросятся.' : 'Хост может сменить клип, пока запись не началась.'}</p>
@@ -1867,6 +1975,57 @@
     appEl.innerHTML = lobbyTemplate();
     updateConnIndicators();
     syncInstallButtons();
+  }
+
+  function cinemaPickerChipsHtml() {
+    const cinema = ui.cinema;
+    if (!cinema || !Array.isArray(cinema.categories)) return '';
+    return `<div class="category-chips" role="tablist" aria-label="Жанры кинотеки">${cinema.categories.map((item) => {
+      const active = item.id === ui.cinemaPickerCategory;
+      return `<button type="button" class="category-chip ${active ? 'is-active' : ''}" role="tab" aria-selected="${active}" data-action="cinema-picker-filter" data-category="${esc(item.id)}">${esc(item.label)}<span>${item.count}</span></button>`;
+    }).join('')}</div>`;
+  }
+
+  function renderCinemaPicker() {
+    const grid = document.getElementById('cinemaPickerGrid');
+    if (!grid) return;
+    const chips = document.getElementById('cinemaPickerChips');
+    const count = document.getElementById('cinemaPickerCount');
+    if (!ui.cinema || !Array.isArray(ui.cinema.scenes)) {
+      if (chips) chips.innerHTML = '';
+      if (count) count.textContent = '';
+      grid.innerHTML = '<div class="empty scene-empty"><strong>Кинотека недоступна</strong><p>Обнови страницу и попробуй ещё раз.</p></div>';
+      return;
+    }
+    if (!ui.cinema.categories.some((item) => item.id === ui.cinemaPickerCategory)) {
+      ui.cinemaPickerCategory = ui.cinema.categories[0]?.id || 'comedy';
+    }
+    if (chips) chips.innerHTML = cinemaPickerChipsHtml();
+    const scenes = ui.cinema.scenes.filter((scene) => scene.category === ui.cinemaPickerCategory);
+    if (count) count.textContent = `${scenes.length} ${plural(scenes.length, ['сцена', 'сцены', 'сцен'])}`;
+    grid.innerHTML = scenes.length
+      ? `<div class="scene-grid cinema-grid">${scenes.map((scene, index) => cinemaCardHtml(scene, index)).join('')}</div>`
+      : '<div class="empty scene-empty"><strong>В этом жанре пока нет сцен</strong><p>Выбери другой жанр.</p></div>';
+    grid.querySelectorAll('.cinema-card img').forEach((img) => {
+      img.addEventListener('error', () => {
+        const holder = img.closest('.scene-thumb-img');
+        if (holder) holder.classList.add('is-fallback');
+      }, { once: true });
+    });
+  }
+
+  function openCinemaPicker() {
+    if (!isHost() || !ui.state || ui.state.state !== 'lobby') return;
+    openModal(`
+      <div class="cinema-picker">
+        <p class="eyebrow">Кинотека · свободный дубляж</p>
+        <h2>Выбери фрагмент для озвучки</h2>
+        <p class="modal-lead">Нажми на карточку, затем «Выбрать для дубляжа». Сервер вырежет двухминутный фрагмент, у сцены будет 3 роли и свободная импровизация без готового текста.</p>
+        <div class="cinema-picker-head"><div id="cinemaPickerChips" class="library-filter"></div><span class="pill" id="cinemaPickerCount"></span></div>
+        <div id="cinemaPickerGrid"></div>
+        <p class="hint">Фрагмент сохранится на сервере до перезапуска Render. Видео и звук исходного фильма в миксе не используются — только ваши голоса.</p>
+      </div>`, 'Кинотека для дубляжа');
+    renderCinemaPicker();
   }
 
   async function actionSelectClip(element) {
@@ -2179,6 +2338,14 @@
             <span id="cueProgressText" class="cue-progress-text"></span>
             <div class="cue-segments" id="cueSegments"></div>
           </div>
+          <div class="cue-effect-row">
+            <button type="button" class="voice-effect-btn" data-action="open-voice-effects" id="voiceEffectBtn" aria-haspopup="dialog" aria-label="Выбрать эффект голоса">
+              <span class="voice-effect-spark" aria-hidden="true">✨</span>
+              <span>Эффект голоса</span>
+              <strong id="voiceEffectLabel">Обычный</strong>
+              <span class="voice-effect-chevron" aria-hidden="true">⌄</span>
+            </button>
+          </div>
           <div class="cue-controls">
             <button type="button" class="cue-ctl" data-action="cue-prev" id="cuePrevBtn"><span class="cue-ctl-icon" aria-hidden="true">⏮</span><span>Назад</span></button>
             <button type="button" class="cue-ctl" data-action="cue-play-video" id="cueVideoBtn"><span class="cue-ctl-icon" aria-hidden="true">▶</span><span>Видео</span></button>
@@ -2348,6 +2515,7 @@
       token: Symbol('cue-take'),
       roleId: role.id,
       cueIndex: index,
+      effect: ui.record.effect || 'none',
       phase: 'requesting',
       error: null,
       chunks: [],
@@ -2567,7 +2735,7 @@
     take.error = null;
     patchCueStudio();
     try {
-      const payload = await api.upload(take.roleId, take.blob, uploadFilename(take.mime), take.cueIndex);
+      const payload = await api.upload(take.roleId, take.blob, uploadFilename(take.mime), take.cueIndex, take.effect);
       if (ui.record.cueTake !== take || take.cancelled) return;
       const key = cueLineKey(take.roleId, take.cueIndex);
       const oldUrl = ui.record.cueUrls.get(key);
@@ -2613,6 +2781,8 @@
     const nextBtn = document.getElementById('cueNextBtn');
     const videoBtn = document.getElementById('cueVideoBtn');
     const takeBtn = document.getElementById('cueTakeBtn');
+    const effectBtn = document.getElementById('voiceEffectBtn');
+    const effectLabel = document.getElementById('voiceEffectLabel');
     const overlay = document.getElementById('countdownOverlay');
     const badge = document.getElementById('recordBadge');
     const video = document.getElementById('recordVideo');
@@ -2645,7 +2815,17 @@
         message = take.error || 'Не удалось записать звук.';
       }
     } else if (line.recorded) {
-      hint = 'Реплика записана. Можно перезаписать её или перейти к следующей.';
+      const recordedEffect = voiceEffectMeta(line.effect);
+      hint = recordedEffect.id !== 'none'
+        ? `Реплика записана с эффектом «${recordedEffect.label}». Можно перезаписать её или перейти к следующей.`
+        : 'Реплика записана. Можно перезаписать её или перейти к следующей.';
+    }
+    const nextEffect = voiceEffectMeta(ui.record.effect);
+    if (effectLabel) effectLabel.textContent = nextEffect.label;
+    if (effectBtn) {
+      effectBtn.disabled = Boolean(take);
+      effectBtn.classList.toggle('is-active', nextEffect.id !== 'none');
+      effectBtn.setAttribute('aria-label', `Эффект голоса для следующей записи: ${nextEffect.label}`);
     }
     if (statusEl) {
       statusEl.textContent = status;
@@ -2927,6 +3107,7 @@
           <div class="record-panel card" id="recordPanel">
             <div id="roleTabs"></div>
             <div id="rolePrompt"></div>
+            <div id="voiceEffectBar" class="voice-effect-bar"></div>
             <div id="recordControls"></div>
           </div>
         </div>
@@ -3344,10 +3525,11 @@
       return '<p class="hint hint--center">Записывать нечего, но твой голос на выборах лучшего важен. Когда все будут готовы, экран сам сменится на общий просмотр.</p>';
     }
     if (!take && role.recorded) {
+      const recordedEffect = voiceEffectMeta(role.effect);
       return `
         <div class="take-success">
           <span class="take-success-icon" aria-hidden="true">✓</span>
-          <div><strong>Реплика отправлена</strong><p>Голос уже у сервера. Если хочешь — запиши другой дубль, пока раунд не ушёл в сборку.</p></div>
+          <div><strong>Реплика отправлена</strong><p>${recordedEffect.id !== 'none' ? `Голос сохранён с эффектом «${esc(recordedEffect.label)}». ` : ''}Голос уже у сервера. Если хочешь — запиши другой дубль, пока раунд не ушёл в сборку.</p></div>
         </div>
         <button type="button" class="btn btn-secondary btn-block" data-action="record-retake" data-role-id="${esc(role.id)}">↻ Записать другой дубль</button>`;
     }
@@ -3375,6 +3557,7 @@
     }
     if (take.phase === 'preview' || take.phase === 'upload_error') {
       const error = take.phase === 'upload_error' && take.error ? `<div class="alert alert--error" role="alert">${esc(take.error)}</div>` : '';
+      const previewEffect = voiceEffectMeta(take.effect);
       return `
         ${error}
         <div class="preview-player">
@@ -3386,7 +3569,7 @@
           <span class="preview-time">0:00 / ${formatDuration(recordDuration(role))}</span>
           <audio id="previewAudio" class="take-audio-src" preload="metadata" src="${esc(take.url || '')}"></audio>
         </div>
-        <p class="record-tip">Прослушай дубль: «Переписать» или «Отправить».</p>
+        <p class="record-tip">${previewEffect.id !== 'none' ? `Эффект «${esc(previewEffect.label)}» применится в миксе. ` : ''}Прослушай дубль: «Переписать» или «Отправить».</p>
         <div class="take-actions">
           <button type="button" class="btn btn-secondary" data-action="record-again" data-role-id="${esc(role.id)}">↻ Переписать</button>
           <button type="button" class="btn btn-primary" data-action="record-submit" data-role-id="${esc(role.id)}">${take.phase === 'upload_error' ? 'Отправить ещё раз' : 'Отправить'}</button>
@@ -3403,6 +3586,60 @@
         <p class="record-tip">Проверь разрешение на микрофон в настройках браузера. Запись не начнётся, пока браузер не даст доступ к звуку.</p>`;
     }
     return '';
+  }
+
+  function ensureVoiceEffectBar() {
+    const host = document.getElementById('voiceEffectBar');
+    if (!host) return;
+    const take = currentTake();
+    const effect = voiceEffectMeta(ui.record.effect);
+    const key = `${effect.id}|${take ? 'locked' : 'free'}`;
+    if (host.dataset.key === key) return;
+    host.dataset.key = key;
+    host.innerHTML = `<button type="button" class="voice-effect-btn" data-action="open-voice-effects" aria-haspopup="dialog" ${take ? 'disabled' : ''} aria-label="Эффект голоса для следующей записи: ${esc(effect.label)}">
+      <span class="voice-effect-spark" aria-hidden="true">✨</span>
+      <span>Эффект голоса</span>
+      <strong>${esc(effect.label)}</strong>
+      <span class="voice-effect-chevron" aria-hidden="true">⌄</span>
+    </button>`;
+    host.querySelector('.voice-effect-btn')?.classList.toggle('is-active', effect.id !== 'none');
+  }
+
+  function openVoiceEffectsModal() {
+    const blocked = captureBusy() || (isCueMode() ? Boolean(ui.record.cueTake) : Boolean(currentTake()));
+    if (blocked) {
+      toast('Сначала заверши или отмени текущую запись, затем выбирай эффект голоса.', 'info', 3600);
+      return;
+    }
+    const active = voiceEffectMeta(ui.record.effect).id;
+    openModal(`
+      <div class="voice-effects-modal">
+        <p class="eyebrow">Голос</p>
+        <h2>Эффект голоса</h2>
+        <p class="modal-lead">Выбери эффект для следующей записи. Он применится к твоему голосу в итоговом миксе.</p>
+        <div class="voice-effects-list" role="radiogroup" aria-label="Эффект голоса">
+          ${VOICE_EFFECTS.map((item) => `<button type="button" class="voice-effect-option ${item.id === active ? 'is-active' : ''}" role="radio" aria-checked="${item.id === active}" data-action="voice-effect-select" data-effect="${esc(item.id)}">
+            <span class="voice-effect-icon" aria-hidden="true">${esc(item.icon)}</span>
+            <span class="voice-effect-copy"><strong>${esc(item.label)}</strong><small>${esc(item.description)}</small></span>
+            <span class="voice-effect-check" aria-hidden="true">${item.id === active ? '✓' : ''}</span>
+          </button>`).join('')}
+        </div>
+        <p class="voice-effects-note">Эффект слышен в итоговом миксе. Пока идёт запись или дубль ждёт отправки, менять его нельзя.</p>
+        <button type="button" class="btn btn-primary btn-block" data-action="close-modal">Готово</button>
+      </div>`, 'Эффект голоса');
+  }
+
+  function actionSelectVoiceEffect(element) {
+    const effectId = element.dataset.effect || '';
+    if (!VOICE_EFFECTS.some((item) => item.id === effectId)) return;
+    if (captureBusy()) return;
+    if ((isCueMode() ? ui.record.cueTake : currentTake())) return;
+    ui.record.effect = effectId;
+    saveVoiceEffect(effectId);
+    closeModal();
+    if (isCueMode()) patchCueStudio();
+    else patchRecordingView();
+    toast(`Эффект голоса: ${voiceEffectMeta(effectId).label}`, 'success', 2400);
   }
 
   function ensureRecordControls() {
@@ -3609,6 +3846,7 @@
     if (screen && role) screen.style.setProperty('--role-accent', roleAccent(role.index));
     updateRecordProgress();
     ensureRoleTabs();
+    ensureVoiceEffectBar();
     ensurePrompt();
     ensureRecordControls();
     ensureRecordRoster();
@@ -3654,6 +3892,7 @@
     const take = {
       token: Symbol('take'),
       roleId,
+      effect: ui.record.effect || 'none',
       phase: 'requesting',
       error: null,
       chunks: [],
@@ -3927,7 +4166,7 @@
     ui.record.tabsKey = null;
     patchRecordingView();
     try {
-      const payload = await api.upload(roleId, take.blob, uploadFilename(take.mime));
+      const payload = await api.upload(roleId, take.blob, uploadFilename(take.mime), null, take.effect);
       if (ui.record.takes.get(roleId) === take) {
         cleanupTakeResources(take);
         ui.record.takes.delete(roleId);
@@ -4575,6 +4814,16 @@
       case 'cinema-play':
         openCinemaScene(element.dataset.cinemaId || '');
         break;
+      case 'cinema-dub':
+        actionCinemaDub(element);
+        break;
+      case 'open-cinema-picker':
+        openCinemaPicker();
+        break;
+      case 'cinema-picker-filter':
+        ui.cinemaPickerCategory = element.dataset.category || 'comedy';
+        renderCinemaPicker();
+        break;
       case 'lobby-catalog-filter':
         ui.catalogCategory = element.dataset.category || 'all';
         patchLobbyView();
@@ -4591,6 +4840,7 @@
         break;
       case 'clear-preferred':
         ui.preferredClipId = null;
+        ui.cinemaDubbingClip = null;
         renderEntryCatalog();
         break;
       case 'focus-create': {
@@ -4621,6 +4871,8 @@
         break;
       }
       case 'select-clip': actionSelectClip(element); break;
+      case 'open-voice-effects': openVoiceEffectsModal(); break;
+      case 'voice-effect-select': actionSelectVoiceEffect(element); break;
       case 'auto-mode':
         if (isHost() && ui.state.state === 'lobby') { ui.manualMode = false; patchLobbyView(); }
         break;

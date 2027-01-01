@@ -1975,6 +1975,63 @@ button.clip-card:hover:not(:disabled) { transform: translateY(-2px); border-colo
 .cue-rec-btn:disabled { opacity: 0.75; }
 .cue-rec-label { color: var(--text); }
 .cue-hint { margin: 7px 5px 0; text-align: center; color: var(--muted); font-size: 0.7rem; line-height: 1.4; }
+.cue-effect-row { display: flex; justify-content: center; margin-top: 8px; }
+.voice-effect-bar { display: flex; justify-content: center; margin: -2px 0 0; }
+.voice-effect-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  max-width: 100%;
+  padding: 8px 13px;
+  border-radius: 999px;
+  border: 1px solid rgba(170, 145, 255, 0.3);
+  background: rgba(139, 108, 255, 0.12);
+  color: #E6DEFF;
+  font-size: 0.74rem;
+  font-weight: 700;
+  line-height: 1.2;
+  white-space: nowrap;
+  transition: background 0.15s ease, border-color 0.15s ease, transform 0.15s ease;
+}
+.voice-effect-btn strong { color: #fff; font-weight: 850; }
+.voice-effect-btn .voice-effect-spark { font-size: 0.88rem; line-height: 1; }
+.voice-effect-btn .voice-effect-chevron { opacity: 0.6; font-size: 0.9rem; line-height: 1; }
+.voice-effect-btn:hover:not(:disabled) { border-color: rgba(255, 209, 102, 0.55); transform: translateY(-1px); }
+.voice-effect-btn.is-active { border-color: rgba(255, 209, 102, 0.55); background: linear-gradient(135deg, rgba(255, 209, 102, 0.18), rgba(255, 143, 177, 0.16)); color: #FFE7B0; }
+.voice-effect-btn:disabled { opacity: 0.55; cursor: default; }
+.voice-effects-list { display: flex; flex-direction: column; gap: 8px; margin: 12px 0; }
+.voice-effect-option {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  width: 100%;
+  padding: 10px 11px;
+  border-radius: 16px;
+  border: 1px solid var(--line);
+  background: rgba(255, 255, 255, 0.035);
+  color: var(--text);
+  text-align: left;
+}
+.voice-effect-option:hover { border-color: rgba(170, 145, 255, 0.5); background: rgba(255, 255, 255, 0.06); }
+.voice-effect-option.is-active { border-color: rgba(255, 209, 102, 0.75); background: rgba(255, 209, 102, 0.1); box-shadow: 0 0 0 1px rgba(255, 209, 102, 0.2); }
+.voice-effect-icon { flex: 0 0 42px; display: flex; align-items: center; justify-content: center; width: 42px; height: 42px; border-radius: 13px; background: rgba(139, 108, 255, 0.18); font-size: 1.2rem; }
+.voice-effect-copy { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.voice-effect-copy strong { font-size: 0.87rem; }
+.voice-effect-copy small { color: var(--muted); font-size: 0.7rem; line-height: 1.35; }
+.voice-effect-check { flex: 0 0 22px; text-align: center; color: var(--yellow); font-weight: 900; }
+.voice-effects-note { margin: 0 0 12px; color: var(--muted-2); font-size: 0.7rem; line-height: 1.45; }
+.library-cinema-row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 0 0 10px; }
+.library-cinema-row .hint { margin: 0; }
+.cinema-selected-note { margin: 0 0 10px; padding: 9px 11px; border-radius: 12px; border: 1px solid rgba(255, 209, 102, 0.25); background: rgba(255, 209, 102, 0.08); color: #FFE7B0; font-size: 0.74rem; line-height: 1.4; }
+.cinema-dub-note { margin: 4px 0 10px; padding: 10px 11px; border-radius: 12px; background: rgba(255, 255, 255, 0.035); color: var(--muted); font-size: 0.7rem; line-height: 1.45; }
+.cinema-dub-btn { width: 100%; }
+.cinema-dub-btn:disabled { opacity: 0.55; }
+.cinema-dub-status { margin: 8px 0 0; min-height: 1em; color: var(--muted); font-size: 0.72rem; line-height: 1.4; }
+.cinema-dub-status.is-error { color: #FFB4B4; }
+.cinema-picker-head { display: flex; align-items: center; gap: 8px; }
+.cinema-picker-head .library-filter { flex: 1 1 auto; min-width: 0; margin: 0; }
+.cinema-picker #cinemaPickerGrid { margin-top: 10px; }
 @keyframes cue-pulse {
   0%, 100% { box-shadow: 0 0 0 0 rgba(255, 90, 90, 0.35); }
   50% { box-shadow: 0 0 0 9px rgba(255, 90, 90, 0); }

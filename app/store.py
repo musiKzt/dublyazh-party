@@ -15,6 +15,7 @@ from urllib.parse import quote
 from .clips import ClipCatalog
 from .config import Settings
 from .db import Database
+from .effects import normalize_effect
 
 logger = logging.getLogger("dublyazh.store")
 
@@ -139,11 +140,13 @@ class GameStore:
         player_id = uuid.uuid4().hex
         token = secrets.token_urlsafe(32)
         selected_clip_id: str | None = None
+        selected_clip: dict[str, Any] | None = None
         if clip_id not in (None, ""):
             selected_clip = self.catalog.get(str(clip_id))
             if selected_clip is None:
                 raise GameError(400, "Выбранная сцена не найдена в библиотеке. Выбери другую.", "bad_clip")
             selected_clip_id = selected_clip["id"]
+        improv_default = 1 if selected_clip and selected_clip.get("improv_only") else 0
         with self.db.transaction() as conn:
             code: str | None = None
             for _ in range(60):
@@ -151,10 +154,10 @@ class GameStore:
                 try:
                     conn.execute(
                         """
-                        INSERT INTO rooms (code, host_player_id, state, clip_id, created_at_ms, expires_at_ms)
-                        VALUES (?, ?, 'lobby', ?, ?, ?)
+                        INSERT INTO rooms (code, host_player_id, state, clip_id, improv, created_at_ms, expires_at_ms)
+                        VALUES (?, ?, 'lobby', ?, ?, ?, ?)
                         """,
-                        (candidate, player_id, selected_clip_id, now, now + self.settings.room_ttl_seconds * 1000),
+                        (candidate, player_id, selected_clip_id, improv_default, now, now + self.settings.room_ttl_seconds * 1000),
                     )
                     code = candidate
                     break
@@ -369,7 +372,7 @@ class GameStore:
         if mode == "cue":
             cue_rows = list(
                 conn.execute(
-                    "SELECT role_id, cue_index, player_id, duration_s, file_path FROM cue_recordings WHERE room_code = ? AND round = ?",
+                    "SELECT role_id, cue_index, player_id, duration_s, file_path, effect FROM cue_recordings WHERE room_code = ? AND round = ?",
                     (code, round_no),
                 ).fetchall()
             )
@@ -414,6 +417,7 @@ class GameStore:
                             "clip_line_end_s": segment.get("line_end_s") if segment else None,
                             "recorded": take is not None,
                             "take_duration_s": float(take["duration_s"]) if take is not None else None,
+                            "effect": take["effect"] if take is not None else None,
                         }
                     )
                 role_lines_out.append(line_out)
@@ -439,6 +443,7 @@ class GameStore:
                 "is_mine": bool(is_mine),
                 "recorded": role_recorded,
                 "recording_duration_s": role_duration,
+                "effect": recording["effect"] if recording is not None else None,
             }
             if mode == "cue":
                 role_payload["cues_total"] = len(role_lines_out)
@@ -672,6 +677,7 @@ class GameStore:
             if room["state"] != "lobby":
                 raise GameError(409, "Клип и режим игры можно менять только в лобби перед записью.", "not_lobby")
             updates: dict[str, Any] = {}
+            current_clip = self.catalog.get(room["clip_id"]) if room["clip_id"] else None
             if "clip_id" in changes:
                 clip_id = changes["clip_id"]
                 if not isinstance(clip_id, str) or not clip_id:
@@ -688,6 +694,12 @@ class GameStore:
                 updates["subtitles"] = 1 if changes["subtitles"] else 0
             if "improv" in changes:
                 updates["improv"] = 1 if changes["improv"] else 0
+            target_clip = self.catalog.get(updates.get("clip_id", room["clip_id"])) if updates.get("clip_id", room["clip_id"]) else None
+            if target_clip and target_clip.get("improv_only"):
+                # Для сцены из кинотеки у ролей нет готового текста — это всегда импровизация.
+                updates["improv"] = 1
+            elif "clip_id" in updates and "improv" not in changes and current_clip and current_clip.get("improv_only"):
+                updates["improv"] = 0
             if not updates:
                 # Например, хост повторно выбрал тот же клип — это не ошибка.
                 return self._build_state(conn, room, actor)
@@ -823,8 +835,10 @@ class GameStore:
         duration_s: float,
         size_bytes: int,
         auto_mix: bool = True,
+        effect: str = "none",
     ) -> dict[str, Any]:
         now = self._now()
+        effect_id = normalize_effect(effect)
         with self.db.transaction() as conn:
             room, actor = self._auth(conn, code, actor_id, token)
             if room["state"] != "recording":
@@ -845,14 +859,15 @@ class GameStore:
             recording_id = existing["id"] if existing is not None else uuid.uuid4().hex
             conn.execute(
                 """
-                INSERT INTO recordings (id, room_code, round, role_id, player_id, file_path, mime, duration_s, size_bytes, created_at_ms)
-                VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                INSERT INTO recordings (id, room_code, round, role_id, player_id, file_path, mime, duration_s, size_bytes, effect, created_at_ms)
+                VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
                 ON CONFLICT(role_id) DO UPDATE SET
                     player_id = excluded.player_id,
                     file_path = excluded.file_path,
                     mime = excluded.mime,
                     duration_s = excluded.duration_s,
                     size_bytes = excluded.size_bytes,
+                    effect = excluded.effect,
                     created_at_ms = excluded.created_at_ms
                 """,
                 (
@@ -865,6 +880,7 @@ class GameStore:
                     mime,
                     round(float(duration_s), 3),
                     int(size_bytes),
+                    effect_id,
                     now,
                 ),
             )
@@ -911,9 +927,11 @@ class GameStore:
         duration_s: float,
         size_bytes: int,
         auto_mix: bool = True,
+        effect: str = "none",
     ) -> dict[str, Any]:
         """Сохраняет дубль одной реплики; роль готова, когда записаны все её реплики."""
         now = self._now()
+        effect_id = normalize_effect(effect)
         with self.db.transaction() as conn:
             room, actor = self._auth(conn, code, actor_id, token)
             if room["state"] != "recording":
@@ -941,14 +959,15 @@ class GameStore:
             conn.execute(
                 """
                 INSERT INTO cue_recordings
-                    (id, room_code, round, role_id, cue_index, player_id, file_path, mime, duration_s, size_bytes, created_at_ms)
-                VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                    (id, room_code, round, role_id, cue_index, player_id, file_path, mime, duration_s, size_bytes, effect, created_at_ms)
+                VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
                 ON CONFLICT(role_id, cue_index) DO UPDATE SET
                     player_id = excluded.player_id,
                     file_path = excluded.file_path,
                     mime = excluded.mime,
                     duration_s = excluded.duration_s,
                     size_bytes = excluded.size_bytes,
+                    effect = excluded.effect,
                     created_at_ms = excluded.created_at_ms
                 """,
                 (
@@ -962,6 +981,7 @@ class GameStore:
                     mime,
                     round(float(duration_s), 3),
                     int(size_bytes),
+                    effect_id,
                     now,
                 ),
             )
@@ -1075,7 +1095,7 @@ class GameStore:
                     conn.execute(
                         """
                         SELECT ro.idx, ro.role, ro.line_text, ro.start_s, ro.end_s, ro.lines_json, ro.id,
-                               cr.cue_index, cr.file_path, cr.player_id
+                               cr.cue_index, cr.file_path, cr.player_id, cr.effect
                         FROM roles ro
                         JOIN cue_recordings cr ON cr.role_id = ro.id
                         WHERE ro.room_code = ? AND ro.round = ?
@@ -1131,13 +1151,14 @@ class GameStore:
                                 ],
                             },
                             "file_path": str(self.settings.uploads_dir / row["file_path"]),
+                            "effect": row["effect"] or "none",
                         }
                     )
             else:
                 rows = list(
                     conn.execute(
                         """
-                        SELECT ro.idx, ro.role, ro.line_text, ro.start_s, ro.end_s, ro.lines_json, ro.id, rec.file_path, rec.player_id
+                        SELECT ro.idx, ro.role, ro.line_text, ro.start_s, ro.end_s, ro.lines_json, ro.id, rec.file_path, rec.player_id, rec.effect
                         FROM roles ro
                         JOIN recordings rec ON rec.role_id = ro.id
                         WHERE ro.room_code = ? AND ro.round = ?
@@ -1158,6 +1179,7 @@ class GameStore:
                             "end_s": cues[-1]["end_s"],
                             "lines": [{"start_s": cue["start_s"], "end_s": cue["end_s"], "text": cue["text"]} for cue in cues],
                             "file_path": str(self.settings.uploads_dir / row["file_path"]),
+                            "effect": row["effect"] or "none",
                         }
                     )
                 if not tracks:

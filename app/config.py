@@ -99,6 +99,7 @@ class Settings:
     uploads_dir: Path
     mixes_dir: Path
     reels_dir: Path
+    cinema_clips_dir: Path
     logs_dir: Path
     room_ttl_seconds: int = 7200
     cleanup_interval_seconds: int = 60
@@ -121,7 +122,7 @@ class Settings:
             origin = origin_from_url(self.public_url)
             if origin:
                 self.allowed_origins = [origin]
-        for field_name in ("data_dir", "clips_dir", "static_dir", "uploads_dir", "mixes_dir", "reels_dir", "logs_dir"):
+        for field_name in ("data_dir", "clips_dir", "static_dir", "uploads_dir", "mixes_dir", "reels_dir", "cinema_clips_dir", "logs_dir"):
             path = Path(getattr(self, field_name))
             setattr(self, field_name, path if path.is_absolute() else self.base_dir / path)
         self.db_path = self.db_path if self.db_path.is_absolute() else self.base_dir / self.db_path
@@ -129,6 +130,7 @@ class Settings:
         self.uploads_dir.mkdir(parents=True, exist_ok=True)
         self.mixes_dir.mkdir(parents=True, exist_ok=True)
         self.reels_dir.mkdir(parents=True, exist_ok=True)
+        self.cinema_clips_dir.mkdir(parents=True, exist_ok=True)
         self.logs_dir.mkdir(parents=True, exist_ok=True)
         self.db_path.parent.mkdir(parents=True, exist_ok=True)
 
@@ -177,6 +179,7 @@ class Settings:
             "uploads_dir": data_root / "uploads",
             "mixes_dir": data_root / "mixes",
             "reels_dir": data_root / "reels",
+            "cinema_clips_dir": data_root / "cinema-clips",
             "logs_dir": data_root / "logs",
             "room_ttl_seconds": _env_int("ROOM_TTL_SECONDS", 2 * 60 * 60),
             "cleanup_interval_seconds": _env_int("CLEANUP_INTERVAL_SECONDS", 60),

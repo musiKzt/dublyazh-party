@@ -9,6 +9,7 @@ from pathlib import Path
 from typing import Any
 
 from .config import Settings
+from .effects import effect_filter
 
 logger = logging.getLogger("dublyazh.mixer")
 
@@ -247,6 +248,10 @@ def build_ass(tracks: list[dict[str, Any]], width: int, height: int) -> str:
 
 
 def _output_canvas(clip: dict[str, Any]) -> tuple[int, int]:
+    if clip.get("native_canvas") and int(clip.get("width") or 0) > 0 and int(clip.get("height") or 0) > 0:
+        # Сцены из кинотеки вырезаны с исходным разрешением (обычно 640×480):
+        # без субтитров видео копируется потоком, без перекодирования на Render.
+        return int(clip["width"]), int(clip["height"])
     if clip["height"] > clip["width"]:
         return 720, 1280
     return 1280, 720
@@ -301,6 +306,9 @@ def build_ffmpeg_command(
             "aformat=sample_fmts=fltp:sample_rates=48000:channel_layouts=stereo,"
             "asetpts=PTS-STARTPTS"
         )
+        voice_effect = effect_filter(track.get("effect"))
+        if voice_effect:
+            base += f",{voice_effect}"
         reel = track.get("reel")
         segments = sorted(reel.get("segments", []), key=lambda item: item["reel_start_s"]) if reel else []
         if segments:
