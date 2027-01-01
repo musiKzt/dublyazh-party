@@ -119,6 +119,9 @@
     entryBusy: false,
     joinCode: '',
     catalogCategory: 'all',
+    homeTab: 'home',
+    homeSearchOpen: false,
+    homeQuery: '',
     cinema: null,
     cinemaCategory: 'comedy',
     cinemaPickerCategory: 'comedy',
@@ -634,6 +637,7 @@
 
   function startSession(session, initialState) {
     teardownSocket();
+    document.body.classList.remove('has-sheet');
     ui.session = session;
     ui.state = initialState;
     ui.clock = createClock();
@@ -936,33 +940,36 @@
     return `<div class="scene-grid">${clips.map((clip, index) => catalogSceneCardHtml(clip, { ...options, index })).join('')}</div>`;
   }
 
-  function catalogFeaturedHtml(clip) {
-    if (!clip) {
-      return `<div class="feature-empty empty"><strong>Библиотека пуста</strong><p>Добавь MP4 и JSON с тем же именем в папку <code>clips/</code> — здесь появится сцена дня.</p></div>`;
+  function catalogFeaturedHtml(item) {
+    if (!item) {
+      return `<div class="feature-empty empty"><strong>В этой категории пока пусто</strong><p>Выбери другую категорию или измени поиск.</p></div>`;
     }
-    const lines = clipLineCount(clip);
-    const roles = (clip.roles || []).length;
-    const fullScene = clipIsFullScene(clip);
-    const art = clip.thumbnail_url
-      ? `<img src="${esc(clip.thumbnail_url)}" alt="" decoding="async">`
-      : sceneFallbackArt(clip, 0);
-    return `<article class="feature-card ${clip.thumbnail_url ? 'has-image' : 'has-fallback'}">
+    const meta = homeItemMeta(item);
+    const tags = homeItemTags(item);
+    const art = homeItemThumbHtml(item, 0);
+    const playAction = item.kind === 'local' ? 'scene-preview' : 'cinema-play';
+    const playIdAttr = item.kind === 'local'
+      ? `data-clip-id="${esc(item.id)}"`
+      : `data-cinema-id="${esc(item.id)}"`;
+    const eyebrow = item.kind === 'local'
+      ? (item.clip.credit ? (item.clip.credit.title || 'Открытый фильм') : 'Сцена для дубляжа')
+      : `${item.scene.original_title || 'Открытое кино'} · ${item.scene.year || ''}`;
+    return `<article class="feature-card has-image">
       <div class="feature-bg" aria-hidden="true">${art}</div>
       <div class="feature-shade" aria-hidden="true"></div>
       <div class="feature-content">
         <div class="feature-pills">
           <span class="feature-pill feature-pill--hot">✦ Сцена дня</span>
-          <span class="feature-pill">${fullScene ? 'полная сцена' : 'демо-клип'}</span>
-          ${clip.is_new ? '<span class="feature-pill">новинка</span>' : ''}
+          ${tags.map((tag) => `<span class="feature-pill">${esc(tag)}</span>`).join('')}
         </div>
         <div class="feature-copy">
-          <p class="feature-eyebrow">${esc(clip.credit ? (clip.credit.title || 'Открытый фильм') : (clip.categories || ['Дубляж Пати'])[0] || 'Дубляж Пати')}${clip.language ? ` · ${esc(clipLanguageLabel(clip))}` : ''}</p>
-          <h2 class="feature-title">${esc(clip.title)}</h2>
-          <p class="feature-meta">${roles} ${plural(roles, ['роль', 'роли', 'ролей'])} · ${lines} ${plural(lines, ['реплика', 'реплики', 'реплик'])} · ${formatDuration(clip.duration_s)}${clip.credit && clip.credit.license ? ` · ${esc(clip.credit.license)}` : ''}</p>
+          <p class="feature-eyebrow">${esc(eyebrow)}</p>
+          <h2 class="feature-title">${esc(item.title)}</h2>
+          <p class="feature-meta">${esc(meta.text)}</p>
         </div>
         <div class="feature-actions">
-          <button type="button" class="feature-voice-btn" data-action="feature-voice" data-clip-id="${esc(clip.id)}"><span aria-hidden="true">🎙</span><span>Озвучить сейчас</span></button>
-          <button type="button" class="feature-play-btn" data-action="scene-preview" data-clip-id="${esc(clip.id)}" aria-label="Посмотреть сцену"><span aria-hidden="true">▶</span></button>
+          <button type="button" class="feature-voice-btn" data-action="voice-now" data-kind="${esc(item.kind)}" data-id="${esc(item.id)}"><span aria-hidden="true">🎙</span><span>Озвучить сейчас</span></button>
+          <button type="button" class="feature-play-btn" data-action="${playAction}" ${playIdAttr} aria-label="Посмотреть сцену"><span aria-hidden="true">▶</span></button>
         </div>
       </div>
     </article>`;
@@ -1010,31 +1017,33 @@
   function renderEntryCatalog() {
     const chipsHost = document.getElementById('entryChips');
     if (!chipsHost) return;
-    const filtered = catalogFilteredClips();
-    chipsHost.innerHTML = catalogChipsHtml('catalog-filter');
+    const categories = homeCategories();
+    if (!categories.some((item) => item.id === ui.catalogCategory)) ui.catalogCategory = 'all';
+    chipsHost.innerHTML = `<div class="category-chips" role="tablist" aria-label="Категории сцен">${categories.map((item) => {
+      const active = item.id === ui.catalogCategory;
+      return `<button type="button" class="category-chip ${active ? 'is-active' : ''}" role="tab" aria-selected="${active}" data-action="catalog-filter" data-category="${esc(item.id)}">${esc(item.label)}</button>`;
+    }).join('')}</div>`;
+    const items = homeFilteredItems();
     const featuredHost = document.getElementById('entryFeatured');
-    if (featuredHost) featuredHost.innerHTML = catalogFeaturedHtml(catalogFeaturedClip());
+    if (featuredHost) featuredHost.innerHTML = catalogFeaturedHtml(homeFeaturedItem());
     const gridHost = document.getElementById('entryCatalog');
     if (gridHost) {
-      gridHost.innerHTML = catalogGridHtml(filtered, { action: 'entry-scene', activeClipId: ui.preferredClipId });
-      gridHost.querySelectorAll('.scene-card').forEach((card) => {
-        card.classList.toggle('is-active', card.dataset.clipId === ui.preferredClipId);
-        const picked = card.querySelector('.scene-picked');
-        if (picked) picked.remove();
-        if (card.dataset.clipId === ui.preferredClipId) {
-          const thumb = card.querySelector('.scene-thumb');
-          if (thumb) thumb.insertAdjacentHTML('beforeend', '<span class="scene-picked">✓ Для комнаты</span>');
-        }
-      });
+      gridHost.innerHTML = items.length
+        ? `<div class="scene-grid">${items.map((item, index) => homeCardHtml(item, index)).join('')}</div>`
+        : '<div class="empty scene-empty"><strong>Ничего не нашлось</strong><p>Выбери другую категорию или измени поиск.</p></div>';
     }
+    bindHomeMediaFallbacks();
     const countEl = document.getElementById('entryCatalogCount');
-    if (countEl) countEl.textContent = `${filtered.length} ${plural(filtered.length, ['сцена', 'сцены', 'сцен'])}`;
+    if (countEl) countEl.textContent = `${items.length} ${plural(items.length, ['сцена', 'сцены', 'сцен'])}`;
     const kicker = document.getElementById('entryCatalogKicker');
-    if (kicker) kicker.textContent = ui.catalogCategory === 'all' ? 'БИБЛИОТЕКА' : `КАТЕГОРИЯ · ${catalogCategoryLabel(ui.catalogCategory).toUpperCase()}`;
+    if (kicker) kicker.textContent = ui.catalogCategory === 'all' ? 'КАТАЛОГ' : `КАТЕГОРИЯ · ${homeCategoryLabel(ui.catalogCategory).toUpperCase()}`;
     const title = document.getElementById('catalogTitle');
-    if (title) title.textContent = ui.catalogCategory === 'all' ? 'Сцены для дубляжа' : catalogCategoryLabel(ui.catalogCategory);
+    if (title) title.textContent = ui.catalogCategory === 'all' ? 'Все сцены' : homeCategoryLabel(ui.catalogCategory);
     const quickCount = document.getElementById('quickSceneCount');
-    if (quickCount) quickCount.textContent = `${ui.clips.length} ${plural(ui.clips.length, ['сцена', 'сцены', 'сцен'])}`;
+    if (quickCount) {
+      const total = homeAllItems().length;
+      quickCount.textContent = `${total} ${plural(total, ['сцена', 'сцены', 'сцен'])}`;
+    }
     updateLivePills();
     syncEntryPicked();
   }
@@ -1057,8 +1066,7 @@
       form.requestSubmit();
       return;
     }
-    try { form.scrollIntoView({ behavior: 'smooth', block: 'center' }); } catch (_) { /* игнорируем */ }
-    try { nameInput.focus({ preventScroll: true }); } catch (_) { /* игнорируем */ }
+    openStartSheet('name');
     toast(options.autoCreate
       ? 'Введи имя — и комната откроется с выбранной сценой.'
       : `Сцена «${clip.title}» будет в новой комнате. Введи имя и нажми «Создать комнату».`, 'info', 3800);
@@ -1081,8 +1089,7 @@
       form.requestSubmit();
       return;
     }
-    try { form.scrollIntoView({ behavior: 'smooth', block: 'center' }); } catch (_) { /* игнорируем */ }
-    try { nameInput.focus({ preventScroll: true }); } catch (_) { /* игнорируем */ }
+    openStartSheet('name');
     toast(`Сцена «${title}» готова к дубляжу. Введи имя и нажми «Создать комнату».`, 'info', 4200);
   }
 
@@ -1311,211 +1318,498 @@
     }
   }
 
-  function legacyEntryTemplate() {
+  /* ======================================================================
+     Приложение в одном окне: главная, лента, авторы, аккаунт
+     ====================================================================== */
+
+  function homeIcon(name) {
+    const icons = {
+      home: '<path d="M3 11.2 12 4l9 7.2"/><path d="M5.5 9.8V20h13V9.8"/><path d="M9.8 20v-5.2h4.4V20"/>',
+      feed: '<circle cx="12" cy="12" r="9"/><path d="m10 8.4 6 3.6-6 3.6z" fill="currentColor" stroke="none"/>',
+      mic: '<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11.2a6.5 6.5 0 0 0 13 0"/><path d="M12 17.7V21"/><path d="M8.5 21h7"/>',
+      authors: '<path d="M8 21h8"/><path d="M12 17v4"/><path d="M7 4h10v4.5a5 5 0 0 1-10 0z"/><path d="M7 6H4a3 3 0 0 0 3 3"/><path d="M17 6h3a3 3 0 0 1-3 3"/>',
+      account: '<circle cx="12" cy="8" r="4"/><path d="M4.5 21a7.5 7.5 0 0 1 15 0"/>',
+      search: '<circle cx="11" cy="11" r="7"/><path d="m20 20-3.2-3.2"/>',
+    };
+    return `<svg class="nav-svg" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${icons[name] || ''}</svg>`;
+  }
+
+  function homeLocalItems() {
+    return (ui.clips || []).map((clip) => ({
+      kind: 'local',
+      id: clip.id,
+      title: clip.title,
+      clip,
+    }));
+  }
+
+  function homeCinemaItems() {
+    const scenes = ui.cinema && Array.isArray(ui.cinema.scenes) ? ui.cinema.scenes : [];
+    return scenes.map((scene) => ({
+      kind: 'cinema',
+      id: scene.id,
+      title: scene.title,
+      scene,
+    }));
+  }
+
+  function homeAllItems() {
+    return [...homeLocalItems(), ...homeCinemaItems()];
+  }
+
+  function homeItemCategories(item) {
+    if (item.kind === 'local') {
+      const list = ['scripted'];
+      if (item.clip.is_new) list.push('new');
+      return list;
+    }
+    return ['improv', `genre:${item.scene.category}`];
+  }
+
+  function homeCategories() {
+    const items = homeAllItems();
+    const list = [{ id: 'all', label: 'Все сцены' }];
+    if (items.some((item) => item.kind === 'local' && item.clip.is_new)) list.push({ id: 'new', label: 'Новинки' });
+    if (items.some((item) => item.kind === 'cinema')) list.push({ id: 'improv', label: 'Импровизации' });
+    const genres = ui.cinema && Array.isArray(ui.cinema.categories) ? ui.cinema.categories : [];
+    for (const genre of genres) {
+      if (items.some((item) => item.kind === 'cinema' && item.scene.category === genre.id)) list.push({ id: `genre:${genre.id}`, label: genre.label });
+    }
+    if (items.some((item) => item.kind === 'local')) list.push({ id: 'scripted', label: 'Сценарии' });
+    return list;
+  }
+
+  function homeCategoryLabel(categoryId) {
+    const found = homeCategories().find((item) => item.id === categoryId);
+    return found ? found.label : 'Все сцены';
+  }
+
+  function homeItemMatches(item, categoryId) {
+    if (!categoryId || categoryId === 'all') return true;
+    return homeItemCategories(item).includes(categoryId);
+  }
+
+  function homeItemSearchText(item) {
+    if (item.kind === 'local') {
+      const clip = item.clip;
+      return [clip.title, clip.description, clip.credit && clip.credit.title, clip.credit && clip.credit.author, ...(clip.categories || [])]
+        .filter(Boolean).join(' ').toLowerCase();
+    }
+    const scene = item.scene;
+    return [scene.title, scene.original_title, scene.description, scene.director, scene.country, scene.category_label, String(scene.year || '')]
+      .filter(Boolean).join(' ').toLowerCase();
+  }
+
+  function homeFilteredItems() {
+    let items = homeAllItems().filter((item) => homeItemMatches(item, ui.catalogCategory));
+    const query = String(ui.homeQuery || '').trim().toLowerCase();
+    if (query) items = items.filter((item) => homeItemSearchText(item).includes(query));
+    return items;
+  }
+
+  function homeFeaturedItem() {
+    const items = homeFilteredItems();
+    if (!items.length) return null;
+    const preferred = items.find((item) => {
+      if (item.kind === 'local') return item.id === ui.preferredClipId;
+      return item.id === ui.preferredClipId || `cinema-${item.id}` === ui.preferredClipId;
+    });
+    if (preferred) return preferred;
+    return items.find((item) => item.kind === 'local' && item.clip.is_new) || items[0];
+  }
+
+  function homeItemTags(item) {
+    if (item.kind === 'local') {
+      return [clipIsFullScene(item.clip) ? 'полная сцена' : 'клип', item.clip.is_new ? 'новинка' : ''].filter(Boolean);
+    }
+    return ['импровизация', item.scene.category_label, item.scene.year ? String(item.scene.year) : ''].filter(Boolean);
+  }
+
+  function homeItemThumbHtml(item, index = 0) {
+    if (item.kind === 'local') {
+      return item.clip.thumbnail_url
+        ? `<img src="${esc(item.clip.thumbnail_url)}" alt="" loading="lazy" decoding="async">`
+        : sceneFallbackArt(item.clip, index);
+    }
+    return `<img src="${esc(item.scene.poster_url)}" alt="" loading="lazy" decoding="async" fetchpriority="low" referrerpolicy="no-referrer">
+      <span class="cinema-thumb-fallback cinema-thumb-fallback--${index % 4}"><span>${esc(item.scene.category_label)}</span><strong>${esc(item.scene.title)}</strong></span>`;
+  }
+
+  function homeItemMeta(item) {
+    if (item.kind === 'local') {
+      const clip = item.clip;
+      const roles = (clip.roles || []).length;
+      const lines = clipLineCount(clip);
+      return {
+        roles,
+        lines,
+        text: `${roles} ${plural(roles, ['роль', 'роли', 'ролей'])} · ${lines} ${plural(lines, ['реплика', 'реплики', 'реплик'])} · ${formatDuration(clip.duration_s)}`,
+        extra: clip.credit ? `${clip.credit.title || ''}${clip.credit.license ? ` · ${clip.credit.license}` : ''}` : '',
+        description: clip.description || 'Немой клип для озвучки.',
+      };
+    }
+    const scene = item.scene;
+    return {
+      roles: 3,
+      lines: 1,
+      text: `3 роли · импровизация · ${formatDuration(scene.duration_s)}`,
+      extra: `${scene.original_title || ''}${scene.year ? ` · ${scene.year}` : ''}`,
+      description: scene.description || '',
+    };
+  }
+
+  function homeCardHtml(item, index) {
+    const meta = homeItemMeta(item);
+    const thumb = homeItemThumbHtml(item, index);
+    if (item.kind === 'local') {
+      return `<button type="button" class="scene-card" data-action="scene-preview" data-clip-id="${esc(item.id)}" aria-label="${esc(`${item.title} — ${meta.text}`)}">
+        <span class="scene-thumb"><span class="scene-thumb-img">${thumb}</span><span class="scene-flag">${esc(clipLanguageBadge(item.clip))}</span><span class="scene-duration">${esc(formatDuration(item.clip.duration_s))}</span>${item.clip.is_new ? '<span class="scene-new">NEW</span>' : ''}</span>
+        <span class="scene-title">${esc(item.title)}</span>
+        <span class="scene-meta">${esc(meta.text)}</span>
+        <span class="scene-extra">${esc(meta.extra)}</span>
+      </button>`;
+    }
+    return `<button type="button" class="scene-card cinema-card" data-action="cinema-play" data-cinema-id="${esc(item.id)}" aria-label="${esc(`${item.title} — ${meta.text}`)}">
+      <span class="scene-thumb"><span class="scene-thumb-img">${thumb}</span><span class="scene-flag" title="${esc(cinemaLanguageLabel(item.scene))}">${esc(cinemaLanguageBadge(item.scene))}</span><span class="scene-duration">${esc(formatDuration(item.scene.duration_s))}</span></span>
+      <span class="scene-title">${esc(item.title)}</span>
+      <span class="scene-meta">${esc(meta.extra)}</span>
+      <span class="scene-extra">${esc(`${item.scene.country} · ${item.scene.director}`)}</span>
+    </button>`;
+  }
+
+  function bindHomeMediaFallbacks() {
+    document.querySelectorAll('#entryCatalog .scene-thumb-img img, #feedList .scene-thumb-img img').forEach((img) => {
+      img.addEventListener('error', () => {
+        const holder = img.closest('.scene-thumb-img');
+        if (holder) holder.classList.add('is-fallback');
+        else img.style.display = 'none';
+      }, { once: true });
+    });
+    document.querySelectorAll('#entryFeatured .feature-bg img').forEach((img) => {
+      img.addEventListener('error', () => { img.style.display = 'none'; }, { once: true });
+    });
+  }
+
+  function homeFeedCardHtml(item, index) {
+    const meta = homeItemMeta(item);
+    const tags = homeItemTags(item);
+    const duration = item.kind === 'local' ? item.clip.duration_s : item.scene.duration_s;
+    const openAction = item.kind === 'local'
+      ? `data-action="scene-preview" data-clip-id="${esc(item.id)}"`
+      : `data-action="cinema-play" data-cinema-id="${esc(item.id)}"`;
+    return `<article class="feed-card">
+      <button type="button" class="feed-thumb" ${openAction} aria-label="${esc(`Смотреть: ${item.title}`)}">
+        <span class="scene-thumb-img">${homeItemThumbHtml(item, index)}</span>
+        <span class="scene-duration">${esc(formatDuration(duration))}</span>
+        <span class="feed-play" aria-hidden="true">▶</span>
+      </button>
+      <div class="feed-body">
+        <div class="feed-tags">${tags.map((tag) => `<span class="pill">${esc(tag)}</span>`).join('')}</div>
+        <h3 class="feed-title">${esc(item.title)}</h3>
+        <p class="feed-meta">${esc(meta.text)}${meta.extra ? ` · ${esc(meta.extra)}` : ''}</p>
+        <p class="feed-desc">${esc(meta.description)}</p>
+        <div class="feed-actions">
+          <button type="button" class="feature-voice-btn feed-voice-btn" data-action="voice-now" data-kind="${esc(item.kind)}" data-id="${esc(item.id)}"><span aria-hidden="true">🎙</span><span>Озвучить</span></button>
+          <button type="button" class="btn btn-secondary btn-sm feed-watch-btn" ${openAction}>Смотреть</button>
+        </div>
+      </div>
+    </article>`;
+  }
+
+  function renderFeedPanel() {
+    const host = document.getElementById('feedList');
+    if (!host) return;
+    const items = homeFilteredItems();
+    const count = document.getElementById('feedCount');
+    if (count) count.textContent = `${items.length} ${plural(items.length, ['сцена', 'сцены', 'сцен'])}`;
+    const title = document.getElementById('feedTitle');
+    if (title) title.textContent = ui.catalogCategory === 'all' ? 'Лента сцен' : homeCategoryLabel(ui.catalogCategory);
+    host.innerHTML = items.length
+      ? items.map((item, index) => homeFeedCardHtml(item, index)).join('')
+      : '<div class="empty scene-empty"><strong>В ленте пока пусто</strong><p>Выбери другую категорию или измени поиск.</p></div>';
+    bindHomeMediaFallbacks();
+  }
+
+  function homeAuthorsData() {
+    const map = new Map();
+    for (const item of homeAllItems()) {
+      let name = '';
+      let role = '';
+      if (item.kind === 'local') {
+        const full = String((item.clip.credit && item.clip.credit.author) || 'Blender Foundation');
+        name = full.split('/')[0].trim() || 'Blender Foundation';
+        role = 'Открытая студия';
+      } else {
+        name = item.scene.director || 'Неизвестный автор';
+        role = 'Режиссёр';
+      }
+      if (!map.has(name)) map.set(name, { name, role, works: [] });
+      map.get(name).works.push(item);
+    }
+    return Array.from(map.values()).sort((a, b) => b.works.length - a.works.length || a.name.localeCompare(b.name, 'ru'));
+  }
+
+  function renderAuthorsPanel() {
+    const host = document.getElementById('authorsList');
+    if (!host) return;
+    const authors = homeAuthorsData();
+    const count = document.getElementById('authorsCount');
+    if (count) count.textContent = `${authors.length} ${plural(authors.length, ['автор', 'автора', 'авторов'])}`;
+    if (!authors.length) {
+      host.innerHTML = '<div class="empty scene-empty"><strong>Авторов пока нет</strong><p>Добавь сцены в каталог.</p></div>';
+      return;
+    }
+    host.innerHTML = authors.map((author, index) => {
+      const color = AVATAR_COLORS[index % AVATAR_COLORS.length];
+      const works = author.works.map((item) => {
+        const action = item.kind === 'local'
+          ? `data-action="scene-preview" data-clip-id="${esc(item.id)}"`
+          : `data-action="cinema-play" data-cinema-id="${esc(item.id)}"`;
+        const sub = item.kind === 'local'
+          ? ((item.clip.credit && item.clip.credit.title) || 'сцена')
+          : `${item.scene.year || ''} · ${item.scene.category_label || ''}`;
+        return `<button type="button" class="author-work" ${action}><span class="author-work-title">${esc(item.title)}</span><span class="author-work-sub">${esc(sub)}</span></button>`;
+      }).join('');
+      return `<article class="author-card">
+        <div class="author-head">
+          <span class="author-avatar" style="--av:${color}" aria-hidden="true">${esc(initials(author.name))}</span>
+          <div class="author-info"><h3>${esc(author.name)}</h3><p>${esc(author.role)} · ${author.works.length} ${plural(author.works.length, ['сцена', 'сцены', 'сцен'])}</p></div>
+        </div>
+        <div class="author-works">${works}</div>
+      </article>`;
+    }).join('');
+  }
+
+  function accountPanelHtml() {
+    let name = '';
+    try { name = localStorage.getItem(NAME_KEY) || ''; } catch (_) { /* игнорируем */ }
+    const safeName = name.trim();
+    const unsafe = !window.isSecureContext;
+    const total = homeAllItems().length;
+    const recent = recentSessionsHtml();
+    return `<section class="account-card">
+        <span class="account-avatar" aria-hidden="true">${esc(safeName ? initials(safeName) : '♪')}</span>
+        <div class="account-info"><p class="section-kicker">АККАУНТ</p><h2>${esc(safeName || 'Гость')}</h2><p class="hint">${safeName ? 'Имя хранится только в этом браузере' : 'Имя появится после первой комнаты'}</p></div>
+      </section>
+      <div class="account-actions">
+        <button type="button" class="btn btn-primary btn-block" data-action="open-start-sheet" data-focus="name">Создать комнату</button>
+        <button type="button" class="btn btn-secondary btn-block" data-action="open-start-sheet" data-focus="code">Войти по коду</button>
+      </div>
+      <div class="account-links">
+        <button type="button" class="account-link" data-action="install" data-install-entry><span aria-hidden="true">⬇</span><span>Установить приложение</span><span aria-hidden="true">›</span></button>
+        <button type="button" class="account-link" data-action="open-help"><span aria-hidden="true">?</span><span>Как играть</span><span aria-hidden="true">›</span></button>
+      </div>
+      ${recent || '<p class="hint account-hint">Здесь появятся комнаты, в которые ты заходил.</p>'}
+      <p class="secure-note ${unsafe ? 'secure-note--warn' : ''}">${unsafe ? '<strong>Нужен HTTPS.</strong> По адресу вроде <code>http://192.168…</code> телефон не даст микрофон и не предложит установку. Открой игру по HTTPS-адресу.' : '<strong>Микрофон готов к бою.</strong> Разреши браузеру доступ к нему, когда нажмёшь «Записать».'}</p>
+      <p class="account-about">Дубляж Пати · вечеринка-дубляж для компании · ${total} ${plural(total, ['сцена', 'сцены', 'сцен'])}</p>`;
+  }
+
+  function renderAccountPanel() {
+    const host = document.getElementById('accountPanel');
+    if (host) host.innerHTML = accountPanelHtml();
+  }
+
+  function renderHomeTab() {
+    const tab = ['home', 'feed', 'authors', 'account'].includes(ui.homeTab) ? ui.homeTab : 'home';
+    const root = document.querySelector('.home-screen.home-app');
+    if (!root) return;
+    root.dataset.tab = tab;
+    root.querySelectorAll('.app-tab-panel').forEach((panel) => { panel.hidden = panel.dataset.panel !== tab; });
+    root.querySelectorAll('.bottom-nav__item').forEach((button) => {
+      const active = button.dataset.tab === tab;
+      button.classList.toggle('is-active', active);
+      if (active) button.setAttribute('aria-current', 'page');
+      else button.removeAttribute('aria-current');
+    });
+    const chips = document.getElementById('entryChips');
+    if (chips) chips.hidden = !(tab === 'home' || tab === 'feed');
+    const search = document.getElementById('homeSearch');
+    if (search) search.hidden = !(ui.homeSearchOpen && (tab === 'home' || tab === 'feed'));
+    const toggle = root.querySelector('[data-action="home-search-toggle"]');
+    if (toggle) toggle.setAttribute('aria-expanded', ui.homeSearchOpen ? 'true' : 'false');
+  }
+
+  function setHomeTab(tab) {
+    if (!['home', 'feed', 'authors', 'account'].includes(tab)) return;
+    ui.homeTab = tab;
+    renderHomeTab();
+    renderFeedPanel();
+    renderAuthorsPanel();
+    renderAccountPanel();
+    syncInstallButtons();
+    const scroll = document.getElementById('appScroll');
+    if (scroll) scroll.scrollTop = 0;
+  }
+
+  function openStartSheet(focus = 'name') {
+    const sheet = document.getElementById('startSheet');
+    if (!sheet) return;
+    sheet.hidden = false;
+    document.body.classList.add('has-sheet');
+    const input = document.getElementById(focus === 'code' ? 'codeInput' : 'nameInput');
+    if (input) window.setTimeout(() => { try { input.focus({ preventScroll: true }); } catch (_) { /* игнорируем */ } }, 80);
+  }
+
+  function closeStartSheet() {
+    const sheet = document.getElementById('startSheet');
+    if (sheet) sheet.hidden = true;
+    document.body.classList.remove('has-sheet');
+  }
+
+  function helpHtml() {
+    return `
+      <p class="eyebrow">Как играть</p>
+      <h2>Озвучь сцену с друзьями</h2>
+      <p class="modal-lead">Выбери сцену в каталоге, позови друзей по коду комнаты — и запишите свои реплики. Сервер соберёт общий микс.</p>
+      <div class="install-steps">
+        <div><strong>1. Создай комнату</strong><p>Нажми «Озвучить сейчас» на сцене или «Создать комнату». Друзья заходят по четырёхзначному коду.</p></div>
+        <div><strong>2. Разбери роли</strong><p>Хост раздаёт роли. В шпаргалке видно, кто что говорит; в импровизации текст придумываете сами.</p></div>
+        <div><strong>3. Запиши реплики</strong><p>На экране записи идёт отсчёт 3–2–1, а затем записывается твоя роль. Можно выбрать эффект голоса.</p></div>
+        <div><strong>4. Смотри и голосуй</strong><p>Когда все запишут, сервер склеит видео и голоса. Смотрите общий микс и выбирайте лучшего.</p></div>
+      </div>
+      <div class="modal-actions"><button type="button" class="btn btn-primary" data-action="close-modal">Понятно</button></div>`;
+  }
+
+  function bottomNavHtml() {
+    const tab = ui.homeTab || 'home';
+    const item = (id, label) => `<button type="button" class="bottom-nav__item ${tab === id ? 'is-active' : ''}" data-action="home-tab" data-tab="${id}" ${tab === id ? 'aria-current="page"' : ''}>${homeIcon(id)}<span>${label}</span></button>`;
+    return `<nav class="bottom-nav" aria-label="Навигация приложения">
+      ${item('home', 'Главная')}
+      ${item('feed', 'Лента')}
+      <button type="button" class="bottom-nav__mic" data-action="voice-now" data-kind="featured" aria-label="Озвучить сцену">${homeIcon('mic')}</button>
+      ${item('authors', 'Авторы')}
+      ${item('account', 'Аккаунт')}
+    </nav>`;
+  }
+
+  function appHomeTemplate() {
     const name = localStorage.getItem(NAME_KEY) || '';
     const unsafe = !window.isSecureContext;
     return `
-      <section class="screen entry-screen">
-        <header class="entry-top">
-          <div class="brand">
-            <img src="/icons/icon-192.png" width="46" height="46" alt="">
+      <section class="screen entry-screen home-screen home-app" data-tab="${esc(ui.homeTab || 'home')}">
+        <header class="home-top app-bar">
+          <div class="brand brand--home">
+            <img src="/icons/icon-192.png" width="42" height="42" alt="">
             <span class="brand-name">Дубляж <em>Пати</em></span>
           </div>
-          <button type="button" class="btn btn-secondary btn-sm" data-action="install" data-install-entry hidden>Установить на главный экран</button>
+          <div class="home-top-actions app-bar-actions">
+            <button type="button" class="app-pill-btn" data-action="open-start-sheet" data-focus="name">Создать</button>
+            <button type="button" class="app-round-btn" data-action="home-search-toggle" aria-label="Поиск сцены" aria-expanded="${ui.homeSearchOpen ? 'true' : 'false'}">${homeIcon('search')}</button>
+            <button type="button" class="app-avatar" data-action="home-tab" data-tab="account" aria-label="Аккаунт">${esc(name.trim() ? initials(name) : '♪')}</button>
+          </div>
         </header>
-
-        <div class="entry-grid">
-          <section class="hero" aria-labelledby="heroTitle">
-            <p class="hero-badge"><span aria-hidden="true">●</span> Вечеринка-дубляж для своих</p>
-            <h1 id="heroTitle">Озвучь.<br><span>Поржи.</span><br>Победи.</h1>
-            <p class="hero-lead">Немые клипы, твоя компания и максимум восемь голосов. Смотрите, как вы попадаете в таймкод, — а потом выбирайте лучший голос раунда.</p>
-            <ul class="hero-features">
-              <li><strong>до 8</strong><span>друзей в комнате</span></li>
-              <li><strong>2–6</strong><span>ролей в клипе</span></li>
-              <li><strong>0 ₽</strong><span>и никаких сервисов</span></li>
-            </ul>
-            <div class="hero-phone" aria-hidden="true">
-              <div class="hero-phone-notch"></div>
-              <div class="hero-phone-screen">
-                <div class="hero-phone-line">«Кто опять сломал принтер?»</div>
-                <div class="hero-phone-wave"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
-                <div class="hero-phone-button">● Записать</div>
+        <div class="home-search" id="homeSearch" hidden>
+          <input id="homeSearchInput" type="search" autocomplete="off" placeholder="Поиск сцены, фильма или режиссёра" value="${esc(ui.homeQuery || '')}" aria-label="Поиск сцены">
+          <button type="button" class="home-search-clear" data-action="home-search-clear" aria-label="Очистить поиск">×</button>
+        </div>
+        <nav id="entryChips" class="home-chips" aria-label="Категории сцен"></nav>
+        <div class="app-scroll" id="appScroll">
+          <div class="app-tab-panel" data-panel="home" id="tabHome">
+            <section class="home-intro" aria-labelledby="homeHeadline">
+              <div class="home-intro-meta"><span class="home-date">${esc(homeDateLabel())}</span><span class="live-pill" data-live-pill><i aria-hidden="true"></i><span data-live-label>${esc(livePillText())}</span></span></div>
+              <h1 id="homeHeadline" class="home-headline">Сегодня есть<br><em>новая сцена.</em></h1>
+              <p class="home-lead">Выбери сцену, позови друзей по коду — и озвучьте её по репликам. В импровизациях текст придумываете сами.</p>
+            </section>
+            <div id="entryFeatured" class="home-featured"></div>
+            <section class="home-quick" aria-label="Быстрые действия">
+              <button type="button" class="quick-tile" data-action="open-start-sheet" data-focus="name"><span class="quick-icon quick-icon--coral" aria-hidden="true">＋</span><strong>Создать</strong><small>своя комната</small></button>
+              <button type="button" class="quick-tile" data-action="open-start-sheet" data-focus="code"><span class="quick-icon quick-icon--cyan" aria-hidden="true">#</span><strong>По коду</strong><small>войти к друзьям</small></button>
+              <button type="button" class="quick-tile" data-action="focus-catalog"><span class="quick-icon quick-icon--yellow" aria-hidden="true">▶</span><strong>Сцены</strong><small id="quickSceneCount"></small></button>
+              <button type="button" class="quick-tile" data-action="open-help"><span class="quick-icon quick-icon--pink" aria-hidden="true">🎙</span><strong>Как играть</strong><small>3–2–1 и в эфир</small></button>
+            </section>
+            <section class="home-section" aria-labelledby="catalogTitle">
+              <div class="home-section-head">
+                <div><p class="section-kicker" id="entryCatalogKicker">КАТАЛОГ</p><h2 id="catalogTitle">Все сцены</h2></div>
+                <span class="pill" id="entryCatalogCount"></span>
               </div>
-            </div>
-          </section>
-
-          <section class="card entry-card" aria-labelledby="entryTitle">
+              <div id="entryCatalog"></div>
+            </section>
+          </div>
+          <div class="app-tab-panel" data-panel="feed" id="tabFeed" hidden>
+            <section class="home-intro">
+              <div class="home-intro-meta"><span class="home-date">ЛЕНТА</span><span class="pill" id="feedCount"></span></div>
+              <h1 class="home-headline" id="feedTitle">Лента сцен</h1>
+              <p class="home-lead">Листай сцены и включай те, которые хочется озвучить.</p>
+            </section>
+            <div id="feedList" class="feed-list"></div>
+          </div>
+          <div class="app-tab-panel" data-panel="authors" id="tabAuthors" hidden>
+            <section class="home-intro">
+              <div class="home-intro-meta"><span class="home-date">АВТОРЫ</span><span class="pill" id="authorsCount"></span></div>
+              <h1 class="home-headline">Авторы <em>сцен.</em></h1>
+              <p class="home-lead">Режиссёры и студии, чьи фильмы и сцены есть в приложении. Нажми на сцену, чтобы открыть её.</p>
+            </section>
+            <div id="authorsList" class="authors-list"></div>
+          </div>
+          <div class="app-tab-panel" data-panel="account" id="tabAccount" hidden>
+            <div id="accountPanel"></div>
+          </div>
+        </div>
+        ${bottomNavHtml()}
+        <div class="start-sheet" id="startSheet" hidden>
+          <div class="start-sheet__backdrop" data-action="close-start-sheet"></div>
+          <div class="start-sheet__card" role="dialog" aria-modal="true" aria-labelledby="startTitle">
+            <button type="button" class="sheet-close" data-action="close-start-sheet" aria-label="Закрыть">×</button>
             <p class="eyebrow">Начнём вечеринку</p>
-            <h2 id="entryTitle">Залетай в игру</h2>
-            <p class="card-lead">Придумай имя — и создай комнату или войди по коду друга.</p>
+            <h2 id="startTitle">Залетай в игру</h2>
+            <div id="entryPicked" class="entry-picked" hidden></div>
             <div id="entryError" class="alert alert--error" role="alert" hidden></div>
             <form id="entryForm" class="entry-form" data-form="entry" novalidate>
-              <label class="field">
-                <span>Твоё имя</span>
-                <input id="nameInput" name="name" type="text" maxlength="24" autocomplete="nickname" placeholder="Например, Аня" value="${esc(name)}" required>
-              </label>
-              <button type="submit" class="btn btn-primary btn-xl btn-block" data-mode="create">
-                <span>Создать комнату</span>
-                <small>получишь код и позовёшь друзей</small>
-              </button>
+              <label class="field"><span>Твоё имя</span><input id="nameInput" name="name" type="text" maxlength="24" autocomplete="nickname" placeholder="Например, Аня" value="${esc(name)}" required></label>
+              <button type="submit" class="btn btn-primary btn-xl btn-block" data-mode="create"><span>Создать комнату</span><small>получишь код и позовёшь друзей</small></button>
               <div class="entry-divider"><span>или войти по коду</span></div>
               <div class="join-row">
-                <label class="field field--code">
-                  <span>Код комнаты</span>
-                  <input id="codeInput" name="code" type="text" inputmode="numeric" pattern="[0-9]*" maxlength="4" autocomplete="off" placeholder="4 цифры" value="${esc(ui.joinCode)}">
-                </label>
+                <label class="field field--code"><span>Код комнаты</span><input id="codeInput" name="code" type="text" inputmode="numeric" pattern="[0-9]*" maxlength="4" autocomplete="off" placeholder="4 цифры" value="${esc(ui.joinCode)}"></label>
                 <button type="submit" class="btn btn-cyan btn-join" data-mode="join">Войти</button>
               </div>
             </form>
-            ${recentSessionsHtml()}
-            <p class="secure-note ${unsafe ? 'secure-note--warn' : ''}">
-              ${unsafe
-                ? '<strong>Нужен HTTPS.</strong> По адресу вроде <code>http://192.168…</code> телефон не даст микрофон и не предложит установку. Запусти игру по HTTPS-адресу (инструкция в README).'
-                : '<strong>Микрофон готов к бою.</strong> Разреши браузеру доступ к нему, когда нажмёшь «Записать».'}
-            </p>
-          </section>
-        </div>
-
-        <section class="entry-steps" aria-label="Как проходит игра">
-          <article class="step-card"><span class="step-num">01</span><h3>Создай комнату</h3><p>Получи четырёхзначный код и отправь его друзьям. Играть можно с телефона, планшета или компьютера.</p></article>
-          <article class="step-card"><span class="step-num">02</span><h3>Разбери роли</h3><p>Хост выбирает клип и раздаёт роли. В лобби видна шпаргалка с репликами — можно посмеяться заранее.</p></article>
-          <article class="step-card"><span class="step-num">03</span><h3>Запиши реплику</h3><p>Смотри на клип, слушай отсчёт 3–2–1 и говори в свой таймкод. Слова подсвечиваются сами.</p></article>
-          <article class="step-card"><span class="step-num">04</span><h3>Смотри и голосуй</h3><p>Сервер склеивает видео и голоса. Все смотрят общий микс одновременно и выбирают лучший голос раунда.</p></article>
-        </section>
-
-        <details class="entry-help">
-          <summary>Как играть с телефона и установить приложение?</summary>
-          <div class="entry-help-body">
-            <p>Телефон и компьютер должны быть в одной Wi-Fi сети. На компьютере запусти сервер, затем открой на телефоне HTTPS-адрес из вывода сервера. Для микрофона и установки PWA нужен доверенный сертификат — как его включить, пошагово написано в README.</p>
-            <p>После входа нажми «Установить на главный экран» или меню браузера → «Установить приложение». Игра откроется без адресной строки, как обычное приложение.</p>
+            <p class="secure-note ${unsafe ? 'secure-note--warn' : ''}">${unsafe ? '<strong>Нужен HTTPS.</strong> По адресу вроде <code>http://192.168…</code> телефон не даст микрофон и не предложит установку. Открой игру по HTTPS-адресу.' : '<strong>Микрофон готов к бою.</strong> Разреши браузеру доступ к нему, когда нажмёшь «Записать».'}</p>
           </div>
-        </details>
-
-        <footer class="entry-footer">Дубляж Пати · локальная вечеринка без регистрации и платных сервисов</footer>
+        </div>
       </section>`;
   }
 
-  function entryTemplate() {
-    const name = localStorage.getItem(NAME_KEY) || '';
-    const unsafe = !window.isSecureContext;
-    return `
-      <section class="screen entry-screen home-screen">
-        <header class="home-top">
-          <div class="brand brand--home">
-            <img src="/icons/icon-192.png" width="44" height="44" alt="">
-            <span class="brand-name">Дубляж <em>Пати</em></span>
-          </div>
-          <div class="home-top-actions">
-            <button type="button" class="btn btn-secondary btn-sm" data-action="install" data-install-entry hidden>Установить</button>
-          </div>
-        </header>
+  async function prepareCinemaForVoice(sceneId, button) {
+    if (ui.cinemaBusy || !sceneId) return;
+    ui.cinemaBusy = true;
+    let original = null;
+    if (button) {
+      original = button.innerHTML;
+      button.disabled = true;
+      button.innerHTML = '<span aria-hidden="true">⏳</span><span>Готовим…</span>';
+    }
+    try {
+      const prepared = await api.cinemaDub(sceneId);
+      pickCinemaDubbingClip(prepared.clip_id, prepared.title, { autoCreate: true });
+    } catch (error) {
+      const message = error && error.message ? error.message : 'Не удалось подготовить фрагмент. Попробуй ещё раз.';
+      toast(message, 'error', 5000);
+      if (button && original !== null) {
+        button.disabled = false;
+        button.innerHTML = original;
+      }
+    } finally {
+      ui.cinemaBusy = false;
+    }
+  }
 
-        <nav id="entryChips" class="home-chips" aria-label="Категории сцен"></nav>
-
-        <section class="home-intro" aria-labelledby="homeHeadline">
-          <div class="home-intro-meta">
-            <span class="home-date">${esc(homeDateLabel())}</span>
-            <span class="live-pill" data-live-pill><i aria-hidden="true"></i><span data-live-label>${esc(livePillText())}</span></span>
-          </div>
-          <h1 id="homeHeadline" class="home-headline">Сегодня есть<br><em>новая сцена.</em></h1>
-          <p class="home-lead">Выбери сцену, позови друзей по коду — и озвучьте её по репликам. А в открытой кинотеке ниже — 50 фрагментов классики для вдохновения.</p>
-        </section>
-
-        <div id="entryFeatured" class="home-featured"></div>
-
-        <section class="home-quick" aria-label="Быстрые действия">
-          <button type="button" class="quick-tile" data-action="focus-create">
-            <span class="quick-icon quick-icon--coral" aria-hidden="true">＋</span>
-            <strong>Создать</strong><small>своя комната</small>
-          </button>
-          <button type="button" class="quick-tile" data-action="focus-join">
-            <span class="quick-icon quick-icon--cyan" aria-hidden="true">#</span>
-            <strong>По коду</strong><small>войти к друзьям</small>
-          </button>
-          <button type="button" class="quick-tile" data-action="focus-catalog">
-            <span class="quick-icon quick-icon--yellow" aria-hidden="true">▶</span>
-            <strong>Сцены</strong><small id="quickSceneCount"></small>
-          </button>
-          <button type="button" class="quick-tile" data-action="open-help">
-            <span class="quick-icon quick-icon--pink" aria-hidden="true">🎙</span>
-            <strong>Как играть</strong><small>3–2–1 и в эфир</small>
-          </button>
-        </section>
-
-        <section class="home-section" aria-labelledby="catalogTitle">
-          <div class="home-section-head">
-            <div><p class="section-kicker" id="entryCatalogKicker">БИБЛИОТЕКА</p><h2 id="catalogTitle">Сцены для дубляжа</h2></div>
-            <span class="pill" id="entryCatalogCount"></span>
-          </div>
-          <div id="entryCatalog"></div>
-        </section>
-
-        <section class="home-section cinema-section" id="cinemaSection" aria-labelledby="cinemaTitle">
-          <div class="home-section-head">
-            <div><p class="section-kicker">КИНОТЕКА · INTERNET ARCHIVE</p><h2 id="cinemaTitle">Открытое кино по жанрам</h2></div>
-            <span class="pill" id="cinemaCount"></span>
-          </div>
-          <p class="cinema-lead">По 10 открытых фильмов в каждом жанре. Нажми на карточку — видео загрузится с Internet Archive и откроется в плеере.</p>
-          <div class="library-filter" id="cinemaChips"></div>
-          <div id="cinemaGrid"></div>
-          <p class="cinema-footnote">Общественное достояние и CC0 по данным Internet Archive. Фрагменты предназначены для просмотра; для озвучки выбери сцену выше.</p>
-        </section>
-
-        <section class="card entry-card home-entry-card" id="entryCard" aria-labelledby="entryTitle">
-          <div class="home-entry-head">
-            <div><p class="eyebrow">Начнём вечеринку</p><h2 id="entryTitle">Залетай в игру</h2></div>
-            <span class="pill pill--hot">до 8 игроков</span>
-          </div>
-          <p class="card-lead">Придумай имя — и создай комнату или войди по коду друга.</p>
-          <div id="entryPicked" class="entry-picked" hidden></div>
-          <div id="entryError" class="alert alert--error" role="alert" hidden></div>
-          <form id="entryForm" class="entry-form" data-form="entry" novalidate>
-            <label class="field">
-              <span>Твоё имя</span>
-              <input id="nameInput" name="name" type="text" maxlength="24" autocomplete="nickname" placeholder="Например, Аня" value="${esc(name)}" required>
-            </label>
-            <button type="submit" class="btn btn-primary btn-xl btn-block" data-mode="create">
-              <span>Создать комнату</span>
-              <small>получишь код и позовёшь друзей</small>
-            </button>
-            <div class="entry-divider"><span>или войти по коду</span></div>
-            <div class="join-row">
-              <label class="field field--code">
-                <span>Код комнаты</span>
-                <input id="codeInput" name="code" type="text" inputmode="numeric" pattern="[0-9]*" maxlength="4" autocomplete="off" placeholder="4 цифры" value="${esc(ui.joinCode)}">
-              </label>
-              <button type="submit" class="btn btn-cyan btn-join" data-mode="join">Войти</button>
-            </div>
-          </form>
-          ${recentSessionsHtml()}
-          <p class="secure-note ${unsafe ? 'secure-note--warn' : ''}">
-            ${unsafe
-              ? '<strong>Нужен HTTPS.</strong> По адресу вроде <code>http://192.168…</code> телефон не даст микрофон и не предложит установку. Запусти игру по HTTPS-адресу (инструкция в README).'
-              : '<strong>Микрофон готов к бою.</strong> Разреши браузеру доступ к нему, когда нажмёшь «Записать».'}
-          </p>
-        </section>
-
-        <section class="entry-steps" aria-label="Как проходит игра">
-          <article class="step-card"><span class="step-num">01</span><h3>Создай комнату</h3><p>Получи четырёхзначный код и отправь его друзьям. Играть можно с телефона, планшета или компьютера.</p></article>
-          <article class="step-card"><span class="step-num">02</span><h3>Выбери сцену и роли</h3><p>Хост выбирает сцену из категорий и раздаёт роли. В шпаргалке видны все реплики — можно посмеяться заранее.</p></article>
-          <article class="step-card"><span class="step-num">03</span><h3>Запиши свои реплики</h3><p>В полной сцене у каждого своя студия: «Реплика 1 из 6», личный кусок видео, кнопка «Запись» и отсчёт 3–2–1. Ждать других не нужно.</p></article>
-          <article class="step-card"><span class="step-num">04</span><h3>Смотри и голосуй</h3><p>Сервер склеивает видео и голоса. Все смотрят общий микс одновременно и выбирают лучший голос раунда.</p></article>
-        </section>
-
-        <details class="entry-help" id="entryHelp">
-          <summary>Как играть с телефона и установить приложение?</summary>
-          <div class="entry-help-body">
-            <p>Телефон и компьютер должны быть в одной Wi-Fi сети. На компьютере запусти сервер, затем открой на телефоне HTTPS-адрес из вывода сервера. Для микрофона и установки PWA нужен доверенный сертификат — как его включить, пошагово написано в README.</p>
-            <p>После входа нажми «Установить на главный экран» или меню браузера → «Установить приложение». Игра откроется без адресной строки, как обычное приложение.</p>
-          </div>
-        </details>
-
-        <footer class="entry-footer">Дубляж Пати · локальная вечеринка без регистрации и платных сервисов</footer>
-      </section>`;
+  function actionVoiceNow(element) {
+    const kind = element.dataset.kind || '';
+    const id = element.dataset.id || '';
+    if (kind === 'featured') {
+      const item = homeFeaturedItem();
+      if (!item) { openStartSheet('name'); return; }
+      if (item.kind === 'cinema') prepareCinemaForVoice(item.id, element);
+      else pickEntryScene(item.id, { autoCreate: true });
+      return;
+    }
+    if (kind === 'cinema') { prepareCinemaForVoice(id, element); return; }
+    if (kind === 'local') pickEntryScene(id, { autoCreate: true });
   }
 
   function buildEntryView() {
-    appEl.innerHTML = entryTemplate();
+    appEl.innerHTML = appHomeTemplate();
+    document.body.classList.remove('has-sheet');
     syncInstallButtons();
   }
 
@@ -1526,7 +1820,10 @@
       errorBox.textContent = ui.entryError || '';
     }
     renderEntryCatalog();
-    renderCinema();
+    renderFeedPanel();
+    renderAuthorsPanel();
+    renderAccountPanel();
+    renderHomeTab();
     syncInstallButtons();
   }
 
@@ -1571,6 +1868,7 @@
     } catch (error) {
       setEntryBusy(form, false);
       setEntryError(error.message || 'Не удалось войти. Попробуй ещё раз.');
+      openStartSheet('name');
     }
   }
 
@@ -1607,6 +1905,10 @@
 
   function leaveView(previous, next) {
     if (!previous || previous === next) return;
+    if (previous === 'entry') {
+      document.body.classList.remove('has-sheet');
+      closeStartSheet();
+    }
     if (previous === 'recording') cleanupRecordingView();
     if (previous === 'result') cleanupStageView();
     if (previous === 'lobby') { ui.manualMode = false; ui.manualAssignments = {}; }
@@ -1937,7 +2239,7 @@
                 <div><p class="eyebrow">Библиотека</p><h2 id="libraryTitle">${host ? 'Выбери клип' : 'Клип раунда'}</h2></div>
                 <span class="pill">${catalogFilteredClips().length} из ${ui.clips.length}</span>
               </div>
-              ${host ? '<div class="library-cinema-row"><button type="button" class="btn btn-secondary btn-sm" data-action="open-cinema-picker"><span aria-hidden="true">🎬</span> Выбрать из кинотеки</button><span class="hint">10 сцен в каждом жанре · свободный дубляж</span></div>' : ''}
+              ${host ? '<div class="library-cinema-row"><button type="button" class="btn btn-secondary btn-sm" data-action="open-cinema-picker"><span aria-hidden="true">🎬</span> Выбрать из кинотеки</button><span class="hint">10 фрагментов-импровизаций · свободный дубляж</span></div>' : ''}
               ${s.clip && s.clip.improv_only ? `<div class="cinema-selected-note"><strong>Выбрана сцена из кинотеки:</strong> ${esc(s.clip.title)} · роли озвучивают сцену свободно, без готового текста.</div>` : ''}
               <div class="library-filter">${catalogChipsHtml('lobby-catalog-filter')}</div>
               ${lobbyClipCardsHtml()}
@@ -4806,6 +5108,7 @@
       case 'catalog-filter':
         ui.catalogCategory = element.dataset.category || 'all';
         renderEntryCatalog();
+        renderFeedPanel();
         break;
       case 'cinema-filter':
         ui.cinemaCategory = element.dataset.category || 'all';
@@ -4843,18 +5146,52 @@
         ui.cinemaDubbingClip = null;
         renderEntryCatalog();
         break;
+      case 'home-tab':
+        setHomeTab(element.dataset.tab || 'home');
+        break;
+      case 'home-search-toggle': {
+        ui.homeSearchOpen = !ui.homeSearchOpen;
+        if (ui.homeSearchOpen) {
+          ui.homeTab = 'home';
+          renderHomeTab();
+          const input = document.getElementById('homeSearchInput');
+          if (input) window.setTimeout(() => { try { input.focus({ preventScroll: true }); } catch (_) { /* игнорируем */ } }, 40);
+        } else {
+          ui.homeQuery = '';
+          const input = document.getElementById('homeSearchInput');
+          if (input) input.value = '';
+          renderEntryCatalog();
+          renderFeedPanel();
+          renderHomeTab();
+        }
+        break;
+      }
+      case 'home-search-clear': {
+        ui.homeQuery = '';
+        const input = document.getElementById('homeSearchInput');
+        if (input) {
+          input.value = '';
+          try { input.focus({ preventScroll: true }); } catch (_) { /* игнорируем */ }
+        }
+        renderEntryCatalog();
+        renderFeedPanel();
+        break;
+      }
+      case 'open-start-sheet':
+        openStartSheet(element.dataset.focus || 'name');
+        break;
+      case 'close-start-sheet':
+        closeStartSheet();
+        break;
+      case 'voice-now':
+        actionVoiceNow(element);
+        break;
       case 'focus-create': {
-        const form = document.getElementById('entryForm');
-        const input = document.getElementById('nameInput');
-        if (form) form.scrollIntoView({ behavior: 'smooth', block: 'center' });
-        if (input) window.setTimeout(() => { try { input.focus({ preventScroll: true }); } catch (_) { /* игнорируем */ } }, 260);
+        openStartSheet('name');
         break;
       }
       case 'focus-join': {
-        const form = document.getElementById('entryForm');
-        const input = document.getElementById('codeInput');
-        if (form) form.scrollIntoView({ behavior: 'smooth', block: 'center' });
-        if (input) window.setTimeout(() => { try { input.focus({ preventScroll: true }); } catch (_) { /* игнорируем */ } }, 260);
+        openStartSheet('code');
         break;
       }
       case 'focus-catalog': {
@@ -4863,11 +5200,7 @@
         break;
       }
       case 'open-help': {
-        const help = document.getElementById('entryHelp');
-        if (help) {
-          help.open = true;
-          help.scrollIntoView({ behavior: 'smooth', block: 'center' });
-        }
+        openModal(helpHtml(), 'Как играть');
         break;
       }
       case 'select-clip': actionSelectClip(element); break;
@@ -4960,6 +5293,10 @@
       if (ui.entryError) setEntryError('');
     } else if (target.id === 'nameInput') {
       if (ui.entryError) setEntryError('');
+    } else if (target.id === 'homeSearchInput') {
+      ui.homeQuery = target.value || '';
+      renderEntryCatalog();
+      renderFeedPanel();
     }
   }
 
